@@ -311,21 +311,18 @@ extern (C) @nogc nothrow
         size_t *uri_size);
     alias pMHD_is_feature_supported = MHD_Result function(MHD_FEATURE feature);
 
-    version (LibMicroHTTPD_AllowDeprecated)
-    {
-        alias pMHD_basic_auth_get_username_password = char* function(
-            MHD_Connection *connection,
-            char **password);
-        alias pMHD_create_response_from_fd_at_offset = MHD_Response* function(
-            size_t size,
-            int fd,
-            off_t offset);
-        alias pMHD_create_response_from_data = MHD_Response* function(
-            size_t size,
-            void *data,
-            int must_free,
-            int must_copy);
-    }
+    alias pMHD_basic_auth_get_username_password = char* function(
+        MHD_Connection *connection,
+        char **password);
+    alias pMHD_create_response_from_fd_at_offset = MHD_Response* function(
+        size_t size,
+        int fd,
+        off_t offset);
+    alias pMHD_create_response_from_data = MHD_Response* function(
+        size_t size,
+        void *data,
+        int must_free,
+        int must_copy);
 }
 
 public __gshared
@@ -378,13 +375,7 @@ public __gshared
     pMHD_get_version    MHD_get_version;
     pMHD_is_feature_supported   MHD_is_feature_supported;
     
-    //TODO: These should be included for their respective version
-    version (LibMicroHTTPD_AllowDeprecated)
-    {
-        pMHD_basic_auth_get_username_password MHD_basic_auth_get_username_password;
-        pMHD_create_response_from_fd_at_offset MHD_create_response_from_fd_at_offset;
-        pMHD_create_response_from_data MHD_create_response_from_data;
-    }
+    pMHD_basic_auth_get_username_password MHD_basic_auth_get_username_password;
     
     static if (MHD_VERSION >= LibMicroHTTPDSupport.v000966)
     {
@@ -434,6 +425,31 @@ public __gshared
     {
         pMHD_get_connection_URI_path_n MHD_get_connection_URI_path_n;
     }
+}
+
+// NOTE: Deprecated pointers are stored privately so the loader binds them
+//       without deprecation messages, the public aliases carry the attribute
+private __gshared
+{
+    /// Pointer behind `MHD_create_response_from_fd_at_offset`
+    pMHD_create_response_from_fd_at_offset MHD_create_response_from_fd_at_offset_;
+    /// Pointer behind `MHD_create_response_from_data`
+    pMHD_create_response_from_data MHD_create_response_from_data_;
+}
+
+version (LibMicroHTTPD_NoDeprecation)
+{
+    alias MHD_create_response_from_fd_at_offset = MHD_create_response_from_fd_at_offset_;
+    alias MHD_create_response_from_data = MHD_create_response_from_data_;
+}
+else
+{
+    deprecated("Function MHD_create_response_from_fd_at_offset() is " ~
+        "deprecated, use MHD_create_response_from_fd_at_offset64()")
+    alias MHD_create_response_from_fd_at_offset = MHD_create_response_from_fd_at_offset_;
+    deprecated("MHD_create_response_from_data() is deprecated, " ~
+        "use MHD_create_response_from_buffer()")
+    alias MHD_create_response_from_data = MHD_create_response_from_data_;
 }
 
 public LibMicroHTTPDSupport loadLibMicroHTTPD()
@@ -529,13 +545,9 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
     bindSymbol(lib, cast(void**)&MHD_get_version,   "MHD_get_version");
     bindSymbol(lib, cast(void**)&MHD_is_feature_supported,  "MHD_is_feature_supported");
     
-    //TODO: Include them in older versions
-    version (LibMicroHTTPD_AllowDeprecated)
-    {
-        bindSymbol(lib, cast(void**)&MHD_basic_auth_get_username_password, "MHD_basic_auth_get_username_password");
-        bindSymbol(lib, cast(void**)&MHD_create_response_from_fd_at_offset, "MHD_create_response_from_fd_at_offset");
-        bindSymbol(lib, cast(void**)&MHD_create_response_from_data, "MHD_create_response_from_data");
-    }
+    bindSymbol(lib, cast(void**)&MHD_basic_auth_get_username_password, "MHD_basic_auth_get_username_password");
+    bindSymbol(lib, cast(void**)&MHD_create_response_from_fd_at_offset_, "MHD_create_response_from_fd_at_offset");
+    bindSymbol(lib, cast(void**)&MHD_create_response_from_data_, "MHD_create_response_from_data");
     
     static if (MHD_VERSION >= LibMicroHTTPDSupport.v000966)
     {

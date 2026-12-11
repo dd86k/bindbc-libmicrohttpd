@@ -54,6 +54,13 @@ unknown), also after a `badLibrary` result.
 
 The `MHD_VERSION` constant is defined depending on the version configured.
 
+## Deprecation
+
+Functions upstream marks deprecated, `MHD_create_response_from_data` and
+`MHD_create_response_from_fd_at_offset`, emit deprecation messages. Add
+`LibMicroHTTPD_NoDeprecation` to `versions` to silence them, like
+`MHD_NO_DEPRECATION` in C.
+
 # License
 
 While this package is using the Boost license (BSL-1.0), the libmicrohttpd library is

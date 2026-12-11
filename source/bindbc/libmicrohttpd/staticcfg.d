@@ -624,12 +624,22 @@ MHD_Response* MHD_create_response_from_callback(uint64_t size,
  * Deprecated: use `MHD_create_response_from_buffer` instead
  * Ingroup: response
  */
-deprecated("MHD_create_response_from_data() is deprecated, "~
-                "use MHD_create_response_from_buffer()")
-MHD_Response* MHD_create_response_from_data(size_t size,
-                               void *data,
-                               int must_free,
-                               int must_copy);
+version (LibMicroHTTPD_NoDeprecation)
+{
+    MHD_Response* MHD_create_response_from_data(size_t size,
+                                   void *data,
+                                   int must_free,
+                                   int must_copy);
+}
+else
+{
+    deprecated("MHD_create_response_from_data() is deprecated, "~
+                    "use MHD_create_response_from_buffer()")
+    MHD_Response* MHD_create_response_from_data(size_t size,
+                                   void *data,
+                                   int must_free,
+                                   int must_copy);
+}
 
 /**
  * Create a response object with the content of provided buffer used as
@@ -724,11 +734,20 @@ MHD_Response* MHD_create_response_from_fd64(uint64_t size, int fd);
  * Returns: NULL on error (i.e. invalid arguments, out of memory)
  * Ingroup: response
  */
-deprecated("Function MHD_create_response_from_fd_at_offset() is " ~
-                "deprecated, use MHD_create_response_from_fd_at_offset64()")
-MHD_Response* MHD_create_response_from_fd_at_offset(size_t size,
-                                       int fd,
-                                       off_t offset);
+version (LibMicroHTTPD_NoDeprecation)
+{
+    MHD_Response* MHD_create_response_from_fd_at_offset(size_t size,
+                                           int fd,
+                                           off_t offset);
+}
+else
+{
+    deprecated("Function MHD_create_response_from_fd_at_offset() is " ~
+                    "deprecated, use MHD_create_response_from_fd_at_offset64()")
+    MHD_Response* MHD_create_response_from_fd_at_offset(size_t size,
+                                           int fd,
+                                           off_t offset);
+}
 
 
 /**
@@ -1086,7 +1105,6 @@ MHD_Result MHD_queue_auth_fail_response(MHD_Connection *connection,
  * Deprecated: use `MHD_basic_auth_get_username_password3()`
  * Ingroup: authentication
  */
-deprecated("use `MHD_basic_auth_get_username_password3()`")
 char* MHD_basic_auth_get_username_password(MHD_Connection *connection,
                                       char **password);
 

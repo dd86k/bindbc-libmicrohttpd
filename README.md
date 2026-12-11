@@ -81,5 +81,5 @@ licensed LGPL 2.1.
 libmicrohttpd Copyright:
 ```text
      Copyright (C) 2006-2021 Christian Grothoff (and other contributing authors)
-     Copyright (C) 2014-2022 Evgeny Grin (Karlson2k)
+     Copyright (C) 2014-2023 Evgeny Grin (Karlson2k)
 ```

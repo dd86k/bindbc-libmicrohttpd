@@ -1,7 +1,7 @@
 name "bindbc-libmicrohttpd"
 description "Bindings for libmicrohttpd"
 authors "dd86k"
-copyright "Copyright © 2022, dd86k"
+copyright "Copyright © 2022-2026, dd86k"
 license "Boost"
 
 configuration "dynamic" {

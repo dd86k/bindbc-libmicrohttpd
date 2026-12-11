@@ -299,29 +299,43 @@ enum MHD_HTTP_BLOCKED_BY_WINDOWS_PARENTAL_CONTROLS = 450;
 /// 509 "Bandwidth Limit Exceeded". Apache extension.
 enum MHD_HTTP_BANDWIDTH_LIMIT_EXCEEDED    = 509;
 
-deprecated("Value MHD_HTTP_METHOD_NOT_ACCEPTABLE is deprecated, use MHD_HTTP_NOT_ACCEPTABLE")
-enum MHD_HTTP_METHOD_NOT_ACCEPTABLE = 406;
+version (LibMicroHTTPD_NoDeprecation)
+{
+    enum MHD_HTTP_METHOD_NOT_ACCEPTABLE = 406;
+    enum MHD_HTTP_REQUEST_ENTITY_TOO_LARGE = 413;
+    enum MHD_HTTP_PAYLOAD_TOO_LARGE = 413;
+    enum MHD_HTTP_REQUEST_URI_TOO_LONG = 414;
+    enum MHD_HTTP_REQUESTED_RANGE_NOT_SATISFIABLE = 416;
+    enum MHD_HTTP_UNPROCESSABLE_ENTITY = 422;
+    enum MHD_HTTP_UNORDERED_COLLECTION = 425;
+    enum MHD_HTTP_NO_RESPONSE = 444;
+}
+else
+{
+    deprecated("Value MHD_HTTP_METHOD_NOT_ACCEPTABLE is deprecated, use MHD_HTTP_NOT_ACCEPTABLE")
+    enum MHD_HTTP_METHOD_NOT_ACCEPTABLE = 406;
 
-deprecated("Value MHD_HTTP_REQUEST_ENTITY_TOO_LARGE is deprecated, use MHD_HTTP_CONTENT_TOO_LARGE")
-enum MHD_HTTP_REQUEST_ENTITY_TOO_LARGE = 413;
+    deprecated("Value MHD_HTTP_REQUEST_ENTITY_TOO_LARGE is deprecated, use MHD_HTTP_CONTENT_TOO_LARGE")
+    enum MHD_HTTP_REQUEST_ENTITY_TOO_LARGE = 413;
 
-deprecated("Value MHD_HTTP_PAYLOAD_TOO_LARGE is deprecated, use MHD_HTTP_CONTENT_TOO_LARGE")
-enum MHD_HTTP_PAYLOAD_TOO_LARGE = 413;
+    deprecated("Value MHD_HTTP_PAYLOAD_TOO_LARGE is deprecated, use MHD_HTTP_CONTENT_TOO_LARGE")
+    enum MHD_HTTP_PAYLOAD_TOO_LARGE = 413;
 
-deprecated("Value MHD_HTTP_REQUEST_URI_TOO_LONG is deprecated, use MHD_HTTP_URI_TOO_LONG")
-enum MHD_HTTP_REQUEST_URI_TOO_LONG = 414;
+    deprecated("Value MHD_HTTP_REQUEST_URI_TOO_LONG is deprecated, use MHD_HTTP_URI_TOO_LONG")
+    enum MHD_HTTP_REQUEST_URI_TOO_LONG = 414;
 
-deprecated("Value MHD_HTTP_REQUESTED_RANGE_NOT_SATISFIABLE is deprecated, use MHD_HTTP_RANGE_NOT_SATISFIABLE")
-enum MHD_HTTP_REQUESTED_RANGE_NOT_SATISFIABLE = 416;
+    deprecated("Value MHD_HTTP_REQUESTED_RANGE_NOT_SATISFIABLE is deprecated, use MHD_HTTP_RANGE_NOT_SATISFIABLE")
+    enum MHD_HTTP_REQUESTED_RANGE_NOT_SATISFIABLE = 416;
 
-deprecated("Value MHD_HTTP_UNPROCESSABLE_ENTITY is deprecated, use MHD_HTTP_UNPROCESSABLE_CONTENT")
-enum MHD_HTTP_UNPROCESSABLE_ENTITY = 422;
+    deprecated("Value MHD_HTTP_UNPROCESSABLE_ENTITY is deprecated, use MHD_HTTP_UNPROCESSABLE_CONTENT")
+    enum MHD_HTTP_UNPROCESSABLE_ENTITY = 422;
 
-deprecated("Value MHD_HTTP_UNORDERED_COLLECTION is deprecated as it was removed from RFC")
-enum MHD_HTTP_UNORDERED_COLLECTION = 425;
+    deprecated("Value MHD_HTTP_UNORDERED_COLLECTION is deprecated as it was removed from RFC")
+    enum MHD_HTTP_UNORDERED_COLLECTION = 425;
 
-deprecated("Value MHD_HTTP_NO_RESPONSE is deprecated as it is nginx internal code for logs only")
-enum MHD_HTTP_NO_RESPONSE = 444;
+    deprecated("Value MHD_HTTP_NO_RESPONSE is deprecated as it is nginx internal code for logs only")
+    enum MHD_HTTP_NO_RESPONSE = 444;
+}
 
 extern (C):
 
@@ -1199,28 +1213,45 @@ enum : MHD_FLAG
    */
   MHD_USE_NO_THREAD_SAFETY = 1u << 19
 }
-deprecated("Value MHD_USE_SELECT_INTERNALLY is deprecated, use MHD_USE_INTERNAL_POLLING_THREAD instead")
-enum MHD_USE_SELECT_INTERNALLY = 8;
-deprecated("Value MHD_USE_SUSPEND_RESUME is deprecated, use MHD_ALLOW_SUSPEND_RESUME instead")
-enum MHD_FLAG MHD_USE_SUSPEND_RESUME = 8192 | MHD_USE_ITC;
-deprecated("Value MHD_USE_EPOLL_TURBO is deprecated, use MHD_USE_TURBO")
-enum MHD_FLAG MHD_USE_EPOLL_TURBO = 4096;
-deprecated("Value MHD_USE_PIPE_FOR_SHUTDOWN is deprecated, use MHD_USE_ITC")
-enum MHD_FLAG MHD_USE_PIPE_FOR_SHUTDOWN = 1024;
-deprecated("Value MHD_USE_EPOLL_INTERNALLY is deprecated, use MHD_USE_EPOLL_INTERNAL_THREAD")
-enum MHD_FLAG MHD_USE_EPOLL_INTERNALLY = MHD_USE_EPOLL | MHD_USE_INTERNAL_POLLING_THREAD;
-deprecated("Value MHD_USE_EPOLL_INTERNALLY_LINUX_ONLY is deprecated, use MHD_USE_EPOLL_INTERNAL_THREAD")
-enum MHD_FLAG MHD_USE_EPOLL_INTERNALLY_LINUX_ONLY = MHD_USE_EPOLL | MHD_USE_INTERNAL_POLLING_THREAD;
-deprecated("Value MHD_USE_EPOLL_LINUX_ONLY is deprecated, use MHD_USE_EPOLL")
-enum MHD_FLAG MHD_USE_EPOLL_LINUX_ONLY = 512;
-deprecated("Value MHD_SUPPRESS_DATE_NO_CLOCK is deprecated, use MHD_USE_SUPPRESS_DATE_NO_CLOCK instead")
-enum MHD_FLAG MHD_SUPPRESS_DATE_NO_CLOCK = 128;
-deprecated("Value MHD_USE_POLL_INTERNALLY is deprecated, use MHD_USE_POLL_INTERNAL_THREAD instead")
-enum MHD_FLAG MHD_USE_POLL_INTERNALLY = MHD_USE_POLL | MHD_USE_INTERNAL_POLLING_THREAD;
-deprecated("Flag MHD_USE_PEDANTIC_CHECKS is deprecated, use option MHD_OPTION_STRICT_FOR_CLIENT instead")
-enum MHD_FLAG MHD_USE_PEDANTIC_CHECKS = 32;
-deprecated("Value MHD_USE_SSL is deprecated, use MHD_USE_TLS")
-enum MHD_FLAG MHD_USE_SSL = 2;
+version (LibMicroHTTPD_NoDeprecation)
+{
+    enum MHD_USE_SELECT_INTERNALLY = 8;
+    enum MHD_FLAG MHD_USE_SUSPEND_RESUME = 8192 | MHD_USE_ITC;
+    enum MHD_FLAG MHD_USE_EPOLL_TURBO = 4096;
+    enum MHD_FLAG MHD_USE_PIPE_FOR_SHUTDOWN = 1024;
+    enum MHD_FLAG MHD_USE_EPOLL_INTERNALLY = MHD_USE_EPOLL | MHD_USE_INTERNAL_POLLING_THREAD;
+    enum MHD_FLAG MHD_USE_EPOLL_INTERNALLY_LINUX_ONLY = MHD_USE_EPOLL | MHD_USE_INTERNAL_POLLING_THREAD;
+    enum MHD_FLAG MHD_USE_EPOLL_LINUX_ONLY = 512;
+    enum MHD_FLAG MHD_SUPPRESS_DATE_NO_CLOCK = 128;
+    enum MHD_FLAG MHD_USE_POLL_INTERNALLY = MHD_USE_POLL | MHD_USE_INTERNAL_POLLING_THREAD;
+    enum MHD_FLAG MHD_USE_PEDANTIC_CHECKS = 32;
+    enum MHD_FLAG MHD_USE_SSL = 2;
+}
+else
+{
+    deprecated("Value MHD_USE_SELECT_INTERNALLY is deprecated, use MHD_USE_INTERNAL_POLLING_THREAD instead")
+    enum MHD_USE_SELECT_INTERNALLY = 8;
+    deprecated("Value MHD_USE_SUSPEND_RESUME is deprecated, use MHD_ALLOW_SUSPEND_RESUME instead")
+    enum MHD_FLAG MHD_USE_SUSPEND_RESUME = 8192 | MHD_USE_ITC;
+    deprecated("Value MHD_USE_EPOLL_TURBO is deprecated, use MHD_USE_TURBO")
+    enum MHD_FLAG MHD_USE_EPOLL_TURBO = 4096;
+    deprecated("Value MHD_USE_PIPE_FOR_SHUTDOWN is deprecated, use MHD_USE_ITC")
+    enum MHD_FLAG MHD_USE_PIPE_FOR_SHUTDOWN = 1024;
+    deprecated("Value MHD_USE_EPOLL_INTERNALLY is deprecated, use MHD_USE_EPOLL_INTERNAL_THREAD")
+    enum MHD_FLAG MHD_USE_EPOLL_INTERNALLY = MHD_USE_EPOLL | MHD_USE_INTERNAL_POLLING_THREAD;
+    deprecated("Value MHD_USE_EPOLL_INTERNALLY_LINUX_ONLY is deprecated, use MHD_USE_EPOLL_INTERNAL_THREAD")
+    enum MHD_FLAG MHD_USE_EPOLL_INTERNALLY_LINUX_ONLY = MHD_USE_EPOLL | MHD_USE_INTERNAL_POLLING_THREAD;
+    deprecated("Value MHD_USE_EPOLL_LINUX_ONLY is deprecated, use MHD_USE_EPOLL")
+    enum MHD_FLAG MHD_USE_EPOLL_LINUX_ONLY = 512;
+    deprecated("Value MHD_SUPPRESS_DATE_NO_CLOCK is deprecated, use MHD_USE_SUPPRESS_DATE_NO_CLOCK instead")
+    enum MHD_FLAG MHD_SUPPRESS_DATE_NO_CLOCK = 128;
+    deprecated("Value MHD_USE_POLL_INTERNALLY is deprecated, use MHD_USE_POLL_INTERNAL_THREAD instead")
+    enum MHD_FLAG MHD_USE_POLL_INTERNALLY = MHD_USE_POLL | MHD_USE_INTERNAL_POLLING_THREAD;
+    deprecated("Flag MHD_USE_PEDANTIC_CHECKS is deprecated, use option MHD_OPTION_STRICT_FOR_CLIENT instead")
+    enum MHD_FLAG MHD_USE_PEDANTIC_CHECKS = 32;
+    deprecated("Value MHD_USE_SSL is deprecated, use MHD_USE_TLS")
+    enum MHD_FLAG MHD_USE_SSL = 2;
+}
 
 /**
  * Type of a callback function used for logging by MHD.
@@ -1925,8 +1956,15 @@ alias MHD_ValueKind = int;
    * Response header
    * @deprecated
    */
-deprecated("Value MHD_RESPONSE_HEADER_KIND is deprecated and not used")
-enum MHD_RESPONSE_HEADER_KIND = 0;
+version (LibMicroHTTPD_NoDeprecation)
+{
+    enum MHD_RESPONSE_HEADER_KIND = 0;
+}
+else
+{
+    deprecated("Value MHD_RESPONSE_HEADER_KIND is deprecated and not used")
+    enum MHD_RESPONSE_HEADER_KIND = 0;
+}
 enum : MHD_ValueKind
 {
   /**
@@ -3918,10 +3956,6 @@ enum : MHD_FEATURE
    */
   MHD_FEATURE_COOKIE_PARSING = 24,
 
-  /// Ditto
-  deprecated("Value MHD_FEATURE_HTTPS_COOKIE_PARSING is deprecated, use MHD_FEATURE_COOKIE_PARSING")
-  MHD_FEATURE_HTTPS_COOKIE_PARSING = MHD_FEATURE_COOKIE_PARSING,
-
   /**
    * Get whether the early version the Digest Authorization (RFC 2069) is
    * supported (digest authorisation without QOP parameter).
@@ -4012,4 +4046,15 @@ enum : MHD_FEATURE
    * Note: Available since `MHD_VERSION` 0x00097705
    */
   MHD_FEATURE_FLEXIBLE_FD_SETSIZE = 34
+}
+
+/// Old name of `MHD_FEATURE_COOKIE_PARSING`
+version (LibMicroHTTPD_NoDeprecation)
+{
+    enum MHD_FEATURE MHD_FEATURE_HTTPS_COOKIE_PARSING = MHD_FEATURE_COOKIE_PARSING;
+}
+else
+{
+    deprecated("Value MHD_FEATURE_HTTPS_COOKIE_PARSING is deprecated, use MHD_FEATURE_COOKIE_PARSING")
+    enum MHD_FEATURE MHD_FEATURE_HTTPS_COOKIE_PARSING = MHD_FEATURE_COOKIE_PARSING;
 }

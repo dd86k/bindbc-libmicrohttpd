@@ -13,7 +13,7 @@ import bindbc.loader.sharedlib;
 extern (C) @nogc nothrow
 {
     alias pMHD_get_reason_phrase_for = const(char)* function(uint code);
-    alias pMHD_get_reason_phrase_len_for = const(char)* function(uint code);
+    alias pMHD_get_reason_phrase_len_for = size_t function(uint code);
     
     alias pMHD_start_daemon_va = MHD_Daemon* function(
         uint flags,
@@ -53,9 +53,9 @@ extern (C) @nogc nothrow
         MHD_Daemon *daemon,
         MHD_UNSIGNED_LONG_LONG *timeout);
     alias pMHD_free = void function(void *ptr);
-    //alias pMHD_get_timeout64 = MHD_Result function(MHD_Daemon *daemon, uint64_t *timeout);
-    //alias pMHD_get_timeout64s = int64_t function(MHD_Daemon *daemon);
-    //alias pMHD_get_timeout_i = int function(MHD_Daemon *daemon);
+    alias pMHD_get_timeout64 = MHD_Result function(MHD_Daemon *daemon, uint64_t *timeout);
+    alias pMHD_get_timeout64s = int64_t function(MHD_Daemon *daemon);
+    alias pMHD_get_timeout_i = int function(MHD_Daemon *daemon);
     alias pMHD_run = MHD_Result function(MHD_Daemon *daemon);
     alias pMHD_run_wait = MHD_Result function(MHD_Daemon *daemon, int32_t millisec);
     alias pMHD_run_from_select = MHD_Result function(
@@ -63,6 +63,12 @@ extern (C) @nogc nothrow
         const(fd_set) *read_fd_set,
         const(fd_set) *write_fd_set,
         const(fd_set) *except_fd_set);
+    alias pMHD_run_from_select2 = MHD_Result function(
+        MHD_Daemon *daemon,
+        const(fd_set) *read_fd_set,
+        const(fd_set) *write_fd_set,
+        const(fd_set) *except_fd_set,
+        uint fd_setsize);
     alias pMHD_get_connection_values = int function(
         MHD_Connection *connection,
         MHD_ValueKind kind,
@@ -115,12 +121,12 @@ extern (C) @nogc nothrow
         size_t size,
         void *buffer,
         MHD_ResponseMemoryMode mode);
-    /*alias pMHD_create_response_from_buffer_static = MHD_Response* function(
+    alias pMHD_create_response_from_buffer_static = MHD_Response* function(
         size_t size,
-        const(void) *buffer);*/
-    /*alias pMHD_create_response_from_buffer_copy = MHD_Response* function(
+        const(void) *buffer);
+    alias pMHD_create_response_from_buffer_copy = MHD_Response* function(
         size_t size,
-        const(void) *buffer);*/
+        const(void) *buffer);
     alias pMHD_create_response_from_buffer_with_free_callback = MHD_Response* function(
         size_t size,
         void *buffer,
@@ -142,7 +148,7 @@ extern (C) @nogc nothrow
         uint iovcnt,
         MHD_ContentReaderFreeCallback free_cb,
         void *cls);
-    //alias pMHD_create_response_empty = MHD_Response* function(MHD_ResponseFlags flags);
+    alias pMHD_create_response_empty = MHD_Response* function(MHD_ResponseFlags flags);
     alias pMHD_upgrade_action = MHD_Result function(
         MHD_UpgradeResponseHandle *urh,
         MHD_UpgradeAction action,
@@ -179,20 +185,20 @@ extern (C) @nogc nothrow
         const(char) *post_data,
         size_t post_data_len);
     alias pMHD_destroy_post_processor = MHD_Result function(MHD_PostProcessor *pp);
-    //alias pMHD_digest_get_hash_size = size_t function(MHD_DigestAuthAlgo3 algo3);
-    /*alias pMHD_digest_auth_calc_userhash = MHD_Result function(
+    alias pMHD_digest_get_hash_size = size_t function(MHD_DigestAuthAlgo3 algo3);
+    alias pMHD_digest_auth_calc_userhash = MHD_Result function(
         MHD_DigestAuthAlgo3 algo3,
         const(char) *username,
         const(char) *realm,
         void *userhash_bin,
-        size_t bin_buf_size);*/
-    /*alias pMHD_digest_auth_calc_userhash_hex = MHD_Result function(
+        size_t bin_buf_size);
+    alias pMHD_digest_auth_calc_userhash_hex = MHD_Result function(
         MHD_DigestAuthAlgo3 algo3,
         const(char) *username,
         const(char) *realm,
         char *userhash_hex,
-        size_t hex_buf_size);*/
-    /*alias pMHD_digest_auth_get_request_info3 = MHD_DigestAuthInfo* function(
+        size_t hex_buf_size);
+    alias pMHD_digest_auth_get_request_info3 = MHD_DigestAuthInfo* function(
         MHD_Connection *connection);
     alias pMHD_digest_auth_get_username3 = MHD_DigestAuthUsernameInfo* function(
         MHD_Connection *connection);
@@ -232,7 +238,8 @@ extern (C) @nogc nothrow
         MHD_DigestAuthMultiQOP qop,
         MHD_DigestAuthMultiAlgo3 algo,
         int userhash_support,
-        int prefer_utf8);*/
+        int prefer_utf8);
+    alias pMHD_digest_auth_get_username = char* function(MHD_Connection *connection);
     alias pMHD_digest_auth_check2 = int function(
         MHD_Connection *connection,
         const(char) *realm,
@@ -259,7 +266,7 @@ extern (C) @nogc nothrow
         const(char) *realm,
         const(char) *username,
         const(uint8_t) *digest,
-        int nonce_timeout);
+        uint nonce_timeout);
     alias pMHD_queue_auth_fail_response2 = MHD_Result function(
         MHD_Connection *connection,
         const(char) *realm,
@@ -273,13 +280,13 @@ extern (C) @nogc nothrow
         const(char) *opaque,
         MHD_Response *response,
         int signal_stale);
-    /*alias pMHD_basic_auth_get_username_password3 = MHD_BasicAuthInfo* function(
-        MHD_Connection *connection);*/
-    /*alias pMHD_queue_basic_auth_fail_response3 = MHD_Result function(
+    alias pMHD_basic_auth_get_username_password3 = MHD_BasicAuthInfo* function(
+        MHD_Connection *connection);
+    alias pMHD_queue_basic_auth_required_response3 = MHD_Result function(
         MHD_Connection *connection,
         const(char) *realm,
         int prefer_utf8,
-        MHD_Response *response);*/
+        MHD_Response *response);
     alias pMHD_queue_basic_auth_fail_response = MHD_Result function(
         MHD_Connection *connection,
         const(char) *realm,
@@ -297,6 +304,7 @@ extern (C) @nogc nothrow
         MHD_DaemonInfoType info_type,
         ...);
     alias pMHD_get_version = const(char)* function();
+    alias pMHD_get_version_bin = uint32_t function();
     alias pMHD_is_feature_supported = MHD_Result function(MHD_FEATURE feature);
 
     version (LibMicroHTTPD_AllowDeprecated)
@@ -319,7 +327,6 @@ extern (C) @nogc nothrow
 public __gshared
 {
     pMHD_get_reason_phrase_for MHD_get_reason_phrase_for;
-    pMHD_get_reason_phrase_len_for MHD_get_reason_phrase_len_for;
     
     pMHD_start_daemon_va    MHD_start_daemon_va;
     pMHD_start_daemon   MHD_start_daemon;
@@ -330,9 +337,6 @@ public __gshared
     pMHD_get_fdset2     MHD_get_fdset2;
     pMHD_get_timeout    MHD_get_timeout;
     pMHD_free   MHD_free;
-    //pMHD_get_timeout64  MHD_get_timeout64;
-    //pMHD_get_timeout64s     MHD_get_timeout64s;
-    //pMHD_get_timeout_i  MHD_get_timeout_i;
     pMHD_run    MHD_run;
     pMHD_run_from_select    MHD_run_from_select;
     pMHD_get_connection_values  MHD_get_connection_values;
@@ -346,12 +350,9 @@ public __gshared
     pMHD_set_response_options   MHD_set_response_options;
     pMHD_create_response_from_callback  MHD_create_response_from_callback;
     pMHD_create_response_from_buffer    MHD_create_response_from_buffer;
-    //pMHD_create_response_from_buffer_static     MHD_create_response_from_buffer_static;
-    //pMHD_create_response_from_buffer_copy   MHD_create_response_from_buffer_copy;
     pMHD_create_response_from_fd    MHD_create_response_from_fd;
     pMHD_create_response_from_fd64  MHD_create_response_from_fd64;
     pMHD_create_response_from_fd_at_offset64    MHD_create_response_from_fd_at_offset64;
-    //pMHD_create_response_empty  MHD_create_response_empty;
     pMHD_upgrade_action     MHD_upgrade_action;
     pMHD_create_response_for_upgrade    MHD_create_response_for_upgrade;
     pMHD_destroy_response   MHD_destroy_response;
@@ -363,20 +364,9 @@ public __gshared
     pMHD_create_post_processor  MHD_create_post_processor;
     pMHD_post_process   MHD_post_process;
     pMHD_destroy_post_processor     MHD_destroy_post_processor;
-    //pMHD_digest_get_hash_size   MHD_digest_get_hash_size;
-    //pMHD_digest_auth_calc_userhash  MHD_digest_auth_calc_userhash;
-    //pMHD_digest_auth_calc_userhash_hex  MHD_digest_auth_calc_userhash_hex;
-    //pMHD_digest_auth_get_request_info3  MHD_digest_auth_get_request_info3;
-    //pMHD_digest_auth_get_username3  MHD_digest_auth_get_username3;
-    //pMHD_digest_auth_check3     MHD_digest_auth_check3;
-    //pMHD_digest_auth_calc_userdigest    MHD_digest_auth_calc_userdigest;
-    //pMHD_digest_auth_check_digest3  MHD_digest_auth_check_digest3;
-    //pMHD_queue_auth_required_response3  MHD_queue_auth_required_response3;
     pMHD_digest_auth_check  MHD_digest_auth_check;
-    pMHD_digest_auth_check_digest   MHD_digest_auth_check_digest;
+    pMHD_digest_auth_get_username MHD_digest_auth_get_username;
     pMHD_queue_auth_fail_response   MHD_queue_auth_fail_response;
-    //pMHD_basic_auth_get_username_password3  MHD_basic_auth_get_username_password3;
-    //pMHD_queue_basic_auth_fail_response3    MHD_queue_basic_auth_fail_response3;
     pMHD_queue_basic_auth_fail_response     MHD_queue_basic_auth_fail_response;
     pMHD_get_connection_info    MHD_get_connection_info;
     pMHD_set_connection_option  MHD_set_connection_option;
@@ -401,6 +391,7 @@ public __gshared
         pMHD_digest_auth_check2     MHD_digest_auth_check2;
         pMHD_digest_auth_check_digest2  MHD_digest_auth_check_digest2;
         pMHD_queue_auth_fail_response2  MHD_queue_auth_fail_response2;
+        pMHD_digest_auth_check_digest MHD_digest_auth_check_digest;
     }
     
     // roughly
@@ -411,6 +402,30 @@ public __gshared
         pMHD_create_response_from_buffer_with_free_callback_cls     MHD_create_response_from_buffer_with_free_callback_cls;
         pMHD_create_response_from_pipe  MHD_create_response_from_pipe;
         pMHD_create_response_from_iovec     MHD_create_response_from_iovec;
+        pMHD_get_reason_phrase_len_for MHD_get_reason_phrase_len_for;
+    }
+    
+    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001001)
+    {
+        pMHD_get_timeout64 MHD_get_timeout64;
+        pMHD_get_timeout64s MHD_get_timeout64s;
+        pMHD_get_timeout_i MHD_get_timeout_i;
+        pMHD_run_from_select2 MHD_run_from_select2;
+        pMHD_create_response_from_buffer_static MHD_create_response_from_buffer_static;
+        pMHD_create_response_from_buffer_copy MHD_create_response_from_buffer_copy;
+        pMHD_create_response_empty MHD_create_response_empty;
+        pMHD_digest_get_hash_size MHD_digest_get_hash_size;
+        pMHD_digest_auth_calc_userhash MHD_digest_auth_calc_userhash;
+        pMHD_digest_auth_calc_userhash_hex MHD_digest_auth_calc_userhash_hex;
+        pMHD_digest_auth_get_request_info3 MHD_digest_auth_get_request_info3;
+        pMHD_digest_auth_get_username3 MHD_digest_auth_get_username3;
+        pMHD_digest_auth_check3 MHD_digest_auth_check3;
+        pMHD_digest_auth_calc_userdigest MHD_digest_auth_calc_userdigest;
+        pMHD_digest_auth_check_digest3 MHD_digest_auth_check_digest3;
+        pMHD_queue_auth_required_response3 MHD_queue_auth_required_response3;
+        pMHD_basic_auth_get_username_password3 MHD_basic_auth_get_username_password3;
+        pMHD_queue_basic_auth_required_response3 MHD_queue_basic_auth_required_response3;
+        pMHD_get_version_bin MHD_get_version_bin;
     }
 }
 
@@ -461,7 +476,6 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
     //LibMicroHTTPDSupport support = LibMicroHTTPDSupport.badLibrary;
     
     bindSymbol(lib, cast(void**)&MHD_get_reason_phrase_for, "MHD_get_reason_phrase_for");
-    bindSymbol(lib, cast(void**)&MHD_get_reason_phrase_len_for, "MHD_get_reason_phrase_len_for");
     
     // NOTE: Commented is stuff found in master branch
     bindSymbol(lib, cast(void**)&MHD_start_daemon_va,   "MHD_start_daemon_va");
@@ -473,9 +487,6 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
     bindSymbol(lib, cast(void**)&MHD_get_fdset2,    "MHD_get_fdset2");
     bindSymbol(lib, cast(void**)&MHD_get_timeout,   "MHD_get_timeout");
     bindSymbol(lib, cast(void**)&MHD_free,  "MHD_free");
-    //bindSymbol(lib, cast(void**)&MHD_get_timeout64,     "MHD_get_timeout64");
-    //bindSymbol(lib, cast(void**)&MHD_get_timeout64s,    "MHD_get_timeout64s");
-    //bindSymbol(lib, cast(void**)&MHD_get_timeout_i,     "MHD_get_timeout_i");
     bindSymbol(lib, cast(void**)&MHD_run,   "MHD_run");
     bindSymbol(lib, cast(void**)&MHD_run_from_select,   "MHD_run_from_select");
     bindSymbol(lib, cast(void**)&MHD_get_connection_values,     "MHD_get_connection_values");
@@ -489,12 +500,9 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
     bindSymbol(lib, cast(void**)&MHD_set_response_options,  "MHD_set_response_options");
     bindSymbol(lib, cast(void**)&MHD_create_response_from_callback,     "MHD_create_response_from_callback");
     bindSymbol(lib, cast(void**)&MHD_create_response_from_buffer,   "MHD_create_response_from_buffer");
-    //bindSymbol(lib, cast(void**)&MHD_create_response_from_buffer_static,    "MHD_create_response_from_buffer_static");
-    //bindSymbol(lib, cast(void**)&MHD_create_response_from_buffer_copy,  "MHD_create_response_from_buffer_copy");
     bindSymbol(lib, cast(void**)&MHD_create_response_from_fd,   "MHD_create_response_from_fd");
     bindSymbol(lib, cast(void**)&MHD_create_response_from_fd64,     "MHD_create_response_from_fd64");
     bindSymbol(lib, cast(void**)&MHD_create_response_from_fd_at_offset64,   "MHD_create_response_from_fd_at_offset64");
-    //bindSymbol(lib, cast(void**)&MHD_create_response_empty,     "MHD_create_response_empty");
     bindSymbol(lib, cast(void**)&MHD_upgrade_action,    "MHD_upgrade_action");
     bindSymbol(lib, cast(void**)&MHD_create_response_for_upgrade,   "MHD_create_response_for_upgrade");
     bindSymbol(lib, cast(void**)&MHD_destroy_response,  "MHD_destroy_response");
@@ -506,19 +514,9 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
     bindSymbol(lib, cast(void**)&MHD_create_post_processor,     "MHD_create_post_processor");
     bindSymbol(lib, cast(void**)&MHD_post_process,  "MHD_post_process");
     bindSymbol(lib, cast(void**)&MHD_destroy_post_processor,    "MHD_destroy_post_processor");
-    //bindSymbol(lib, cast(void**)&MHD_digest_get_hash_size,  "MHD_digest_get_hash_size");
-    //bindSymbol(lib, cast(void**)&MHD_digest_auth_calc_userhash,     "MHD_digest_auth_calc_userhash");
-    //bindSymbol(lib, cast(void**)&MHD_digest_auth_calc_userhash_hex,     "MHD_digest_auth_calc_userhash_hex");
-    //bindSymbol(lib, cast(void**)&MHD_digest_auth_get_request_info3,     "MHD_digest_auth_get_request_info3");
-    //bindSymbol(lib, cast(void**)&MHD_digest_auth_get_username3,     "MHD_digest_auth_get_username3");
-    //bindSymbol(lib, cast(void**)&MHD_digest_auth_check3,    "MHD_digest_auth_check3");
-    //bindSymbol(lib, cast(void**)&MHD_digest_auth_calc_userdigest,   "MHD_digest_auth_calc_userdigest");
-    //bindSymbol(lib, cast(void**)&MHD_digest_auth_check_digest3,     "MHD_digest_auth_check_digest3");
-    //bindSymbol(lib, cast(void**)&MHD_queue_auth_required_response3,     "MHD_queue_auth_required_response3");
     bindSymbol(lib, cast(void**)&MHD_digest_auth_check,     "MHD_digest_auth_check");
+    bindSymbol(lib, cast(void**)&MHD_digest_auth_get_username, "MHD_digest_auth_get_username");
     bindSymbol(lib, cast(void**)&MHD_queue_auth_fail_response,  "MHD_queue_auth_fail_response");
-    //bindSymbol(lib, cast(void**)&MHD_basic_auth_get_username_password3,     "MHD_basic_auth_get_username_password3");
-    //bindSymbol(lib, cast(void**)&MHD_queue_basic_auth_fail_response3,   "MHD_queue_basic_auth_fail_response3");
     bindSymbol(lib, cast(void**)&MHD_queue_basic_auth_fail_response,    "MHD_queue_basic_auth_fail_response");
     bindSymbol(lib, cast(void**)&MHD_get_connection_info,   "MHD_get_connection_info");
     bindSymbol(lib, cast(void**)&MHD_set_connection_option,     "MHD_set_connection_option");
@@ -544,6 +542,7 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
         bindSymbol(lib, cast(void**)&MHD_digest_auth_check2,    "MHD_digest_auth_check2");
         bindSymbol(lib, cast(void**)&MHD_digest_auth_check_digest2,     "MHD_digest_auth_check_digest2");
         bindSymbol(lib, cast(void**)&MHD_queue_auth_fail_response2,     "MHD_queue_auth_fail_response2");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_check_digest, "MHD_digest_auth_check_digest");
     }
     
     // roughly
@@ -555,6 +554,30 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
             "MHD_create_response_from_buffer_with_free_callback_cls");
         bindSymbol(lib, cast(void**)&MHD_create_response_from_pipe,     "MHD_create_response_from_pipe");
         bindSymbol(lib, cast(void**)&MHD_create_response_from_iovec,    "MHD_create_response_from_iovec");
+        bindSymbol(lib, cast(void**)&MHD_get_reason_phrase_len_for, "MHD_get_reason_phrase_len_for");
+    }
+    
+    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001001)
+    {
+        bindSymbol(lib, cast(void**)&MHD_get_timeout64, "MHD_get_timeout64");
+        bindSymbol(lib, cast(void**)&MHD_get_timeout64s, "MHD_get_timeout64s");
+        bindSymbol(lib, cast(void**)&MHD_get_timeout_i, "MHD_get_timeout_i");
+        bindSymbol(lib, cast(void**)&MHD_run_from_select2, "MHD_run_from_select2");
+        bindSymbol(lib, cast(void**)&MHD_create_response_from_buffer_static, "MHD_create_response_from_buffer_static");
+        bindSymbol(lib, cast(void**)&MHD_create_response_from_buffer_copy, "MHD_create_response_from_buffer_copy");
+        bindSymbol(lib, cast(void**)&MHD_create_response_empty, "MHD_create_response_empty");
+        bindSymbol(lib, cast(void**)&MHD_digest_get_hash_size, "MHD_digest_get_hash_size");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_calc_userhash, "MHD_digest_auth_calc_userhash");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_calc_userhash_hex, "MHD_digest_auth_calc_userhash_hex");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_get_request_info3, "MHD_digest_auth_get_request_info3");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_get_username3, "MHD_digest_auth_get_username3");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_check3, "MHD_digest_auth_check3");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_calc_userdigest, "MHD_digest_auth_calc_userdigest");
+        bindSymbol(lib, cast(void**)&MHD_digest_auth_check_digest3, "MHD_digest_auth_check_digest3");
+        bindSymbol(lib, cast(void**)&MHD_queue_auth_required_response3, "MHD_queue_auth_required_response3");
+        bindSymbol(lib, cast(void**)&MHD_basic_auth_get_username_password3, "MHD_basic_auth_get_username_password3");
+        bindSymbol(lib, cast(void**)&MHD_queue_basic_auth_required_response3, "MHD_queue_basic_auth_required_response3");
+        bindSymbol(lib, cast(void**)&MHD_get_version_bin, "MHD_get_version_bin");
     }
     
     //TODO: Check version

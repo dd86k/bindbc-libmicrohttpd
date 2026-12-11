@@ -19,13 +19,6 @@ extern (C):
  */
 const(char) *MHD_get_reason_phrase_for(uint code);
 
-/**
- * Returns the length of the string reason phrase for a response code.
- *
- * If message string is not available for a status code,
- * 0 is returned.
- */
-size_t MHD_get_reason_phrase_len_for(uint code);
 
 /// **************** Daemon handling functions *****************
 
@@ -311,122 +304,6 @@ MHD_Result MHD_get_timeout(MHD_Daemon *daemon, MHD_UNSIGNED_LONG_LONG *timeout);
  */
 void MHD_free(void *ptr);
 
-/**
- * Obtain timeout value for external polling function for this daemon.
- *
- * This function set value to the amount of milliseconds for which polling
- * function (`select()`, `poll()` or epoll) should at most block, not the
- * timeout value set for connections.
- *
- * Any "external" sockets polling function must be called with the timeout
- * value provided by this function. Smaller timeout values can be used for
- * polling function if it is required for any reason, but using larger
- * timeout value or no timeout (indefinite timeout) when this function
- * return `MHD_YES` will break MHD processing logic and result in "hung"
- * connections with data pending in network buffers and other problems.
- *
- * It is important to always use this function (or `MHD_get_timeout()`,
- * `MHD_get_timeout64s()`, `MHD_get_timeout_i()` functions) when "external"
- * polling is used.
- * If this function returns `MHD_YES` then `MHD_run()` (or `MHD_run_from_select()`)
- * must be called right after return from polling function, regardless of
- * the states of MHD FDs.
- *
- * In practice, if `MHD_YES` is returned then `MHD_run()` (or
- * `MHD_run_from_select()`) must be called not later than @a timeout
- * millisecond even if no activity is detected on sockets by sockets
- * polling function.
- *
- * Params:
- *  daemon = daemon to query for timeout
- *  timeout = the pointer to the variable to be set to the
- *                  timeout (in milliseconds)
- * Returns: `MHD_YES` if timeout value has been set,
- *         `MHD_NO` if timeouts are not used and no data processing is pending.
- * Note: Available since `MHD_VERSION` 0x00097508
- * Ingroup: event
- */
-MHD_Result MHD_get_timeout64(MHD_Daemon *daemon, uint64_t *timeout);
-
-
-/**
- * Obtain timeout value for external polling function for this daemon.
- *
- * This function set value to the amount of milliseconds for which polling
- * function (`select()`, `poll()` or epoll) should at most block, not the
- * timeout value set for connections.
- *
- * Any "external" sockets polling function must be called with the timeout
- * value provided by this function (if returned value is non-negative).
- * Smaller timeout values can be used for polling function if it is required
- * for any reason, but using larger timeout value or no timeout (indefinite
- * timeout) when this function returns non-negative value will break MHD
- * processing logic and result in "hung" connections with data pending in
- * network buffers and other problems.
- *
- * It is important to always use this function (or `MHD_get_timeout()`,
- * `MHD_get_timeout64()`, `MHD_get_timeout_i()` functions) when "external"
- * polling is used.
- * If this function returns non-negative value then `MHD_run()` (or
- * `MHD_run_from_select()`) must be called right after return from polling
- * function, regardless of the states of MHD FDs.
- *
- * In practice, if zero or positive value is returned then `MHD_run()` (or
- * `MHD_run_from_select()`) must be called not later than returned amount of
- * millisecond even if no activity is detected on sockets by sockets
- * polling function.
- *
- * Params: daemon = the daemon to query for timeout
- * Returns: -1 if connections' timeouts are not set and no data processing
- *         is pending, so external polling function may wait for sockets
- *         activity for indefinite amount of time,
- *         otherwise returned value is the the maximum amount of millisecond
- *         that external polling function must wait for the activity of FDs.
- * Note: Available since `MHD_VERSION` 0x00097509
- * Ingroup: event
- */
-int64_t MHD_get_timeout64s(MHD_Daemon *daemon);
-
-
-/**
- * Obtain timeout value for external polling function for this daemon.
- *
- * This function set value to the amount of milliseconds for which polling
- * function (`select()`, `poll()` or epoll) should at most block, not the
- * timeout value set for connections.
- *
- * Any "external" sockets polling function must be called with the timeout
- * value provided by this function (if returned value is non-negative).
- * Smaller timeout values can be used for polling function if it is required
- * for any reason, but using larger timeout value or no timeout (indefinite
- * timeout) when this function returns non-negative value will break MHD
- * processing logic and result in "hung" connections with data pending in
- * network buffers and other problems.
- *
- * It is important to always use this function (or `MHD_get_timeout()`,
- * `MHD_get_timeout64()`, `MHD_get_timeout64s()` functions) when "external"
- * polling is used.
- * If this function returns non-negative value then `MHD_run()` (or
- * `MHD_run_from_select()`) must be called right after return from polling
- * function, regardless of the states of MHD FDs.
- *
- * In practice, if zero or positive value is returned then `MHD_run()` (or
- * `MHD_run_from_select()`) must be called not later than returned amount of
- * millisecond even if no activity is detected on sockets by sockets
- * polling function.
- *
- * Params: daemon = the daemon to query for timeout
- * Returns: -1 if connections' timeouts are not set and no data processing
- *         is pending, so external polling function may wait for sockets
- *         activity for indefinite amount of time,
- *         otherwise returned value is the the maximum amount of millisecond
- *         (capped at INT_MAX) that external polling function must wait
- *         for the activity of FDs.
- * Note: Available since `MHD_VERSION` 0x00097510
- * Ingroup: event
- */
-int MHD_get_timeout_i(MHD_Daemon *daemon);
-
 
 /**
  * Run webserver operations (without blocking unless in client callbacks).
@@ -512,7 +389,6 @@ int MHD_get_connection_values(MHD_Connection *connection,
                            void *iterator_cls);
 
 
-
 /**
  * This function can be used to add an entry to the HTTP headers of a
  * connection (so that the `MHD_get_connection_values` function will
@@ -542,7 +418,6 @@ MHD_Result MHD_set_connection_value(MHD_Connection *connection,
                           MHD_ValueKind kind,
                           const(char) *key,
                           const(char) *value);
-
 
 
 /**
@@ -593,7 +468,6 @@ size_t MHD_http_unescape(char *val);
 const(char) *MHD_lookup_connection_value(MHD_Connection *connection,
                              MHD_ValueKind kind,
                              const(char) *key);
-
 
 
 /**
@@ -781,61 +655,6 @@ MHD_Response* MHD_create_response_from_buffer(size_t size,
 
 
 /**
- * Create a response object with the content of provided statically allocated
- * buffer used as the response body.
- *
- * The buffer must be valid for the lifetime of the response. The easiest way
- * to achieve this is to use a statically allocated buffer.
- *
- * The response object can be extended with header information and then
- * be used any number of times.
- *
- * If response object is used to answer HEAD request then the body
- * of the response is not used, while all headers (including automatic
- * headers) are used.
- *
- * Params:
- *  size = the size of the data in @a buffer, can be zero
- *  buffer = the buffer with the data for the response body, can be NULL
- *               if @a size is zero
- * Returns: NULL on error (i.e. invalid arguments, out of memory)
- * Note: Available since `MHD_VERSION` 0x00097506
- * Ingroup: response
- */
-MHD_Response* MHD_create_response_from_buffer_static(size_t size,
-                                        const(void) *buffer);
-
-
-/**
- * Create a response object with the content of provided temporal buffer
- * used as the response body.
- *
- * An internal copy of the buffer will be made automatically, so buffer have
- * to be valid only during the call of this function (as a typical example:
- * buffer is a local (non-static) array).
- *
- * The response object can be extended with header information and then
- * be used any number of times.
- *
- * If response object is used to answer HEAD request then the body
- * of the response is not used, while all headers (including automatic
- * headers) are used.
- *
- * Params:
- *  size = the size of the data in @a buffer, can be zero
- *  buffer = the buffer with the data for the response body, can be NULL
- *               if @a size is zero
- * Returns: NULL on error (i.e. invalid arguments, out of memory)
- * Note: Available since `MHD_VERSION` 0x00097507
- * Ingroup: response
- */
-MHD_Response* MHD_create_response_from_buffer_copy(size_t size,
-                                      const(void) *buffer);
-
-
-
-
-/**
  * Create a response object with the content of provided file used as
  * the response body.
  *
@@ -939,24 +758,6 @@ MHD_Response* MHD_create_response_from_fd_at_offset(size_t size,
 MHD_Response* MHD_create_response_from_fd_at_offset64(uint64_t size,
                                          int fd,
                                          uint64_t offset);
-
-
-/**
- * Create a response object with empty (zero size) body.
- *
- * The response object can be extended with header information and then be used
- * any number of times.
- *
- * This function is a faster equivalent of `MHD_create_response_from_buffer` call
- * with zero size combined with call of `MHD_set_response_options`.
- *
- * Params: flags = the flags for the new response object
- * Returns: NULL on error (i.e. invalid arguments, out of memory),
- *         the pointer to the created response object otherwise
- * Note: Available since `MHD_VERSION` 0x00097503
- * Ingroup: response
- */
-MHD_Response* MHD_create_response_empty(MHD_ResponseFlags flags);
 
 
 /**
@@ -1203,351 +1004,23 @@ MHD_Result MHD_post_process(MHD_PostProcessor *pp,
  */
 MHD_Result MHD_destroy_post_processor(MHD_PostProcessor *pp);
 
-/**
- * Get digest size for specified algorithm.
- *
- * The size of the digest specifies the size of the userhash, userdigest
- * and other parameters which size depends on used hash algorithm.
- * Params: algo3 = the algorithm to check
- * Returns: the size of the digest (either `MHD_MD5_DIGEST_SIZE` or
- *         `MHD_SHA256_DIGEST_SIZE`/MHD_SHA512_256_DIGEST_SIZE)
- *         or zero if the input value is not supported or not valid
- * See_Also: `MHD_digest_auth_calc_userdigest()`
- * See_Also: `MHD_digest_auth_calc_userhash()`, `MHD_digest_auth_calc_userhash_hex()`
- * Note: Available since `MHD_VERSION` 0x00097526
- * Ingroup: authentication
- */
-size_t MHD_digest_get_hash_size(MHD_DigestAuthAlgo3 algo3);
 
 /**
- * Calculate "userhash", return it as binary data.
+ * Get the username from the authorization header sent by the client
  *
- * The "userhash" is the hash of the string "username:realm".
- *
- * The "Userhash" could be used to avoid sending username in cleartext in Digest
- * Authorization client's header.
- *
- * Userhash is not designed to hide the username in local database or files,
- * as username in cleartext is required for `MHD_digest_auth_check3()` function
- * to check the response, but it can be used to hide username in HTTP headers.
- *
- * This function could be used when the new username is added to the username
- * database to save the "userhash" alongside with the username (preferably) or
- * when loading list of the usernames to generate the userhash for every loaded
- * username (this will cause delays at the start with the long lists).
- *
- * Once "userhash" is generated it could be used to identify users for clients
- * with "userhash" support.
- * Avoid repetitive usage of this function for the same username/realm
- * combination as it will cause excessive CPU load; save and re-use the result
- * instead.
- *
- * Params:
- *  algo3 = the algorithm for userhash calculations
- *  username = the username
- *  realm = the realm
- *  userhash_bin = the output buffer for userhash as binary data;
- *                          if this function succeeds, then this buffer has
- *                          `MHD_digest_get_hash_size`(algo3) bytes of userhash
- *                          upon return
- *  bin_buf_size = the size of the @a userhash_bin buffer, must be
- *                     at least `MHD_digest_get_hash_size`(algo3) bytes long
- * Returns: MHD_YES on success,
- *         MHD_NO if @a bin_buf_size is too small or if @a algo3 algorithm is
- *         not supported (or external error has occurred,
- *         see `MHD_FEATURE_EXTERN_HASH`)
- * Note: Available since `MHD_VERSION` 0x00097535
- * Ingroup: authentication
- */
-MHD_Result MHD_digest_auth_calc_userhash(MHD_DigestAuthAlgo3 algo3,
-                               const(char) *username,
-                               const(char) *realm,
-                               void *userhash_bin,
-                               size_t bin_buf_size);
-
-
-/**
- * Calculate "userhash", return it as hexadecimal data.
- *
- * The "userhash" is the hash of the string "username:realm".
- *
- * The "Userhash" could be used to avoid sending username in cleartext in Digest
- * Authorization client's header.
- *
- * Userhash is not designed to hide the username in local database or files,
- * as username in cleartext is required for `MHD_digest_auth_check3()` function
- * to check the response, but it can be used to hide username in HTTP headers.
- *
- * This function could be used when the new username is added to the username
- * database to save the "userhash" alongside with the username (preferably) or
- * when loading list of the usernames to generate the userhash for every loaded
- * username (this will cause delays at the start with the long lists).
- *
- * Once "userhash" is generated it could be used to identify users for clients
- * with "userhash" support.
- * Avoid repetitive usage of this function for the same username/realm
- * combination as it will cause excessive CPU load; save and re-use the result
- * instead.
- *
- * Params:
- *  algo3 = the algorithm for userhash calculations
- *  username = the username
- *  realm = the realm
- *  userhash_hex = the output buffer for userhash as hex data;
- *                          if this function succeeds, then this buffer has
- *                          `MHD_digest_get_hash_size`(algo3)*2 chars long
- *                          userhash string
- *  hex_buf_size = the size of the @a userhash_bin buffer, must be
- *                     at least `MHD_digest_get_hash_size`(algo3)*2+1 chars long
- * Returns: MHD_YES on success,
- *         MHD_NO if @a bin_buf_size is too small or if @a algo3 algorithm is
- *         not supported (or external error has occurred,
- *         see `MHD_FEATURE_EXTERN_HASH`).
- * Note: Available since `MHD_VERSION` 0x00097535
- * Ingroup: authentication
- */
-MHD_Result MHD_digest_auth_calc_userhash_hex(MHD_DigestAuthAlgo3 algo3,
-                                   const(char) *username,
-                                   const(char) *realm,
-                                   char *userhash_hex,
-                                   size_t hex_buf_size);
-
-/**
- * Get information about Digest Authorization client's header.
+ * This function supports username in standard and extended notations.
+ * "userhash" is not supported by this function.
  *
  * Params: connection = The MHD connection structure
- * Returns: NULL if no valid Digest Authorization header is used in the request;
- *         a pointer to the structure with information if the valid request
- *         header found, free using `MHD_free()`.
+ * Returns: NULL if no username could be found, username provided as
+ *         "userhash", extended notation broken or memory allocation error
+ *         occurs;
+ *         a pointer to the username if found, free using `MHD_free()`.
+ * Warning: Returned value must be freed by `MHD_free()`.
  * See_Also: `MHD_digest_auth_get_username3()`
- * Note: Available since `MHD_VERSION` 0x00097519
  * Ingroup: authentication
  */
-MHD_DigestAuthInfo* MHD_digest_auth_get_request_info3(MHD_Connection *connection);
-
-
-/**
- * Get the username from Digest Authorization client's header.
- *
- * Params: connection = The MHD connection structure
- * Returns: NULL if no valid Digest Authorization header is used in the request,
- *         or no username parameter is present in the header, or username is
- *         provided incorrectly by client (see description for
- *         `MHD_DIGEST_AUTH_UNAME_TYPE_INVALID`);
- *         a pointer structure with information if the valid request header
- *         found, free using `MHD_free()`.
- * See_Also: `MHD_digest_auth_get_request_info3()` provides more complete information
- * Note: Available since `MHD_VERSION` 0x00097519
- * Ingroup: authentication
- */
-MHD_DigestAuthUsernameInfo* MHD_digest_auth_get_username3(MHD_Connection *connection);
-
-/**
- * Authenticates the authorization header sent by the client.
- *
- * If RFC2069 mode is allowed by setting bit `MHD_DIGEST_AUTH_QOP_NONE` in
- * @a mqop and the client uses this mode, then server generated nonces are
- * used as one-time nonces because nonce-count is not supported in this old RFC.
- * Communication in this mode is very inefficient, especially if the client
- * requests several resources one-by-one as for every request new nonce must be
- * generated and client repeat all requests twice (first time to get a new
- * nonce and second time to perform an authorised request).
- *
- * Params:
- *  connection = the MHD connection structure
- *  realm = the realm to be used for authorization of the client
- *  username = the username needs to be authenticated, must be in clear text
- *                 even if userhash is used by the client
- *  password = the password used in the authentication
- *  nonce_timeout = the nonce validity duration in seconds
- *  max_nc = the maximum allowed nc (Nonce Count) value, if client's nc
- *               exceeds the specified value then MHD_DAUTH_NONCE_STALE is
- *               returned;
- *               zero for no limit
- *  mqop = the QOP to use
- *  malgo3 = digest algorithms allowed to use, fail if algorithm used
- *               by the client is not allowed by this parameter
- * Returns: `MHD_DAUTH_OK` if authenticated,
- *         the error code otherwise
- * Note: Available since `MHD_VERSION` 0x00097528
- * Ingroup: authentication
- */
-MHD_DigestAuthResult MHD_digest_auth_check3(MHD_Connection *connection,
-                        const(char) *realm,
-                        const(char) *username,
-                        const(char) *password,
-                        uint nonce_timeout,
-                        uint32_t max_nc,
-                        MHD_DigestAuthMultiQOP mqop,
-                        MHD_DigestAuthMultiAlgo3 malgo3);
-
-
-/**
- * Calculate userdigest, return it as binary data.
- *
- * The "userdigest" is the hash of the "username:realm:password" string.
- *
- * The "userdigest" can be used to avoid storing the password in clear text
- * in database/files
- *
- * This function is designed to improve security of stored credentials,
- * the "userdigest" does not improve security of the authentication process.
- *
- * The results can be used to store username & userdigest pairs instead of
- * username & password pairs. To further improve security, application may
- * store username & userhash & userdigest triplets.
- *
- * Params:
- *  algo3 = the digest algorithm
- *  username = the username
- *  realm = the realm
- *  password = the password, must be zero-terminated
- *  userdigest_bin = the output buffer for userdigest;
- *                            if this function succeeds, then this buffer has
- *                            `MHD_digest_get_hash_size`(algo3) bytes of
- *                            userdigest upon return
- *  userdigest_bin = the size of the @a userdigest_bin buffer, must be
- *                       at least `MHD_digest_get_hash_size`(algo3) bytes long
- * Returns: MHD_YES on success,
- *         MHD_NO if @a userdigest_bin is too small or if @a algo3 algorithm is
- *         not supported (or external error has occurred,
- *         see `MHD_FEATURE_EXTERN_HASH`).
- * See_Also: `MHD_digest_auth_check_digest3()`
- * Note: Available since `MHD_VERSION` 0x00097535
- * Ingroup: authentication
- */
-MHD_Result MHD_digest_auth_calc_userdigest(MHD_DigestAuthAlgo3 algo3,
-                                 const(char) *username,
-                                 const(char) *realm,
-                                 const(char) *password,
-                                 void *userdigest_bin,
-                                 size_t bin_buf_size);
-
-
-/**
- * Authenticates the authorization header sent by the client by using
- * hash of "username:realm:password".
- *
- * If RFC2069 mode is allowed by setting bit `MHD_DIGEST_AUTH_QOP_NONE` in
- * @a mqop and the client uses this mode, then server generated nonces are
- * used as one-time nonces because nonce-count is not supported in this old RFC.
- * Communication in this mode is very inefficient, especially if the client
- * requests several resources one-by-one as for every request new nonce must be
- * generated and client repeat all requests twice (first time to get a new
- * nonce and second time to perform an authorised request).
- *
- * Params:
- *  connection = the MHD connection structure
- *  realm = the realm to be used for authorization of the client
- *  username = the username needs to be authenticated, must be in clear text
- *                 even if userhash is used by the client
- *  userdigest = the precalculated binary hash of the string
- *                   "username:realm:password",
- *                   see `MHD_digest_auth_calc_userdigest()`
- *  userdigest_size = the size of the @a userdigest in bytes, must match the
- *                        hashing algorithm (see `MHD_MD5_DIGEST_SIZE`,
- *                        `MHD_SHA256_DIGEST_SIZE`, `MHD_SHA512_256_DIGEST_SIZE`,
- *                        `MHD_digest_get_hash_size()`)
- *  nonce_timeout = the period of seconds since nonce generation, when
- *                      the nonce is recognised as valid and not stale.
- *  max_nc = the maximum allowed nc (Nonce Count) value, if client's nc
- *               exceeds the specified value then MHD_DAUTH_NONCE_STALE is
- *               returned;
- *               zero for no limit
- *  mqop = the QOP to use
- *  malgo3 = digest algorithms allowed to use, fail if algorithm used
- *               by the client is not allowed by this parameter;
- *               more than one base algorithms (MD5, SHA-256, SHA-512/256)
- *               cannot be used at the same time for this function
- *               as @a userdigest must match specified algorithm
- * Returns: `MHD_DAUTH_OK` if authenticated,
- *         the error code otherwise
- * See_Also: `MHD_digest_auth_calc_userdigest()`
- * Note: Available since `MHD_VERSION` 0x00097528
- * Ingroup: authentication
- */
-MHD_DigestAuthResult MHD_digest_auth_check_digest3(MHD_Connection *connection,
-                               const(char) *realm,
-                               const(char) *username,
-                               const(void) *userdigest,
-                               size_t userdigest_size,
-                               uint nonce_timeout,
-                               uint32_t max_nc,
-                               MHD_DigestAuthMultiQOP mqop,
-                               MHD_DigestAuthMultiAlgo3 malgo3);
-
-
-/**
- * Queues a response to request authentication from the client
- *
- * This function modifies provided @a response. The @a response must not be
- * reused and should be destroyed (by `MHD_destroy_response()`) after call of
- * this function.
- *
- * If @a mqop allows both RFC 2069 (MHD_DIGEST_AUTH_QOP_NONE) and QOP with
- * value, then response is formed like if MHD_DIGEST_AUTH_QOP_NONE bit was
- * not set, because such response should be backward-compatible with RFC 2069.
- *
- * If @a mqop allows only MHD_DIGEST_AUTH_MULT_QOP_NONE, then the response is
- * formed in strict accordance with RFC 2069 (no 'qop', no 'userhash', no
- * 'charset'). For better compatibility with clients, it is recommended (but
- * not required) to set @a domain to NULL in this mode.
- *
- * Params:
- *  connection = the MHD connection structure
- *  realm = the realm presented to the client
- *  opaque = the string for opaque value, can be NULL, but NULL is
- *               not recommended for better compatibility with clients;
- *               the recommended format is hex or Base64 encoded string
- *  domain = the optional space-separated list of URIs for which the
- *               same authorisation could be used, URIs can be in form
- *               "path-absolute" (the path for the same host with initial slash)
- *               or in form "absolute-URI" (the full path with protocol), in
- *               any case client may assume that URI is in the same "protection
- *               space" if it starts with any of values specified here;
- *               could be NULL (clients typically assume that the same
- *               credentials could be used for any URI on the same host)
- *  response = the reply to send; should contain the "access denied"
- *                 body; note that this function sets the "WWW Authenticate"
- *                 header and that the caller should not do this;
- *                 the NULL is tolerated
- *  signal_stale = set to `MHD_YES` if the nonce is stale to add 'stale=true'
- *                     to the authentication header, this instructs the client
- *                     to retry immediately with the new nonce and the same
- *                     credentials, without asking user for the new password
- *  qop = the QOP to use
- *  algo = digest algorithm to use, MHD selects; if several algorithms
- *               are allowed then MD5 is preferred (currently, may be changed
- *               in next versions)
- *  userhash_support = if set to non-zero value (`MHD_YES`) then support of
- *                         userhash is indicated, the client may provide
- *                         hash("username:realm") instead of username in
- *                         clear text;
- *                         note that clients are allowed to provide the username
- *                         in cleartext even if this parameter set to non-zero;
- *                         when userhash is used, application must be ready to
- *                         identify users by provided userhash value instead of
- *                         username; see `MHD_digest_auth_calc_userhash()` and
- *                         `MHD_digest_auth_calc_userhash_hex()`
- *  prefer_utf8 = if not set to `MHD_NO`, parameter 'charset=UTF-8' is
- *                    added, indicating for the client that UTF-8 encoding
- *                    is preferred
- * Returns: `MHD_YES` on success, `MHD_NO` otherwise
- * Note: Available since `MHD_VERSION` 0x00097526
- * Ingroup: authentication
- */
-MHD_Result MHD_queue_auth_required_response3(MHD_Connection *connection,
-                                   const(char) *realm,
-                                   const(char) *opaque,
-                                   const(char) *domain,
-                                   MHD_Response *response,
-                                   int signal_stale,
-                                   MHD_DigestAuthMultiQOP qop,
-                                   MHD_DigestAuthMultiAlgo3 algo,
-                                   int userhash_support,
-                                   int prefer_utf8);
-
-
+char* MHD_digest_auth_get_username(MHD_Connection *connection);
 
 /**
  * Authenticates the authorization header sent by the client.
@@ -1573,35 +1046,6 @@ int MHD_digest_auth_check(MHD_Connection *connection,
                        const(char) *username,
                        const(char) *password,
                        uint nonce_timeout);
-
-
-
-/**
- * Authenticates the authorization header sent by the client
- * Uses `MHD_DIGEST_ALG_MD5` (required, as @a digest is of fixed
- * size).
- *
- * Params:
- *  connection = The MHD connection structure
- *  realm = The realm presented to the client
- *  username = The username needs to be authenticated
- *  digest = An `unsigned char *' pointer to the binary hash
- *    for the precalculated hash value "username:realm:password";
- *    length must be `MHD_MD5_DIGEST_SIZE` bytes
- *  nonce_timeout = The amount of time for a nonce to be
- *      invalid in seconds
- * Returns: `MHD_YES` if authenticated, `MHD_NO` if not,
- *         `MHD_INVALID_NONCE` if nonce is invalid or stale
- * Note: Available since `MHD_VERSION` 0x00096000
- * Deprecated: use `MHD_digest_auth_check_digest3()`
- * Ingroup: authentication
- */
-int MHD_digest_auth_check_digest(MHD_Connection *connection,
-                              const(char) *realm,
-                              const(char) *username,
-                              //const uint8_t digest[MHD_MD5_DIGEST_SIZE],
-                              const(uint8_t) *digest,
-                              int nonce_timeout);
 
 
 /**
@@ -1631,19 +1075,6 @@ MHD_Result MHD_queue_auth_fail_response(MHD_Connection *connection,
                               MHD_Response *response,
                               int signal_stale);
 
-/**
- * Get the username and password from the Basic Authorisation header
- * sent by the client
- *
- * Params: connection = the MHD connection structure
- * Returns: NULL if no valid Basic Authentication header is present in
- *         current request, or
- *         pointer to structure with username and password, which must be
- *         freed by `MHD_free()`.
- * Note: Available since `MHD_VERSION` 0x00097517
- * Ingroup: authentication
- */
-MHD_BasicAuthInfo* MHD_basic_auth_get_username_password3(MHD_Connection *connection);
 
 /**
  * Get the username and password from the basic authorization header sent by the client
@@ -1661,39 +1092,6 @@ char* MHD_basic_auth_get_username_password(MHD_Connection *connection,
 
 
 /**
- * Queues a response to request basic authentication from the client.
- *
- * The given response object is expected to include the payload for
- * the response; the "WWW-Authenticate" header will be added and the
- * response queued with the 'UNAUTHORIZED' status code.
- *
- * See RFC 7617#section-2 for details.
- *
- * The @a response is modified by this function. The modified response object
- * can be used to respond subsequent requests by `MHD_queue_response()`
- * function with status code `MHD_HTTP_UNAUTHORIZED` and must not be used again
- * with MHD_queue_basic_auth_fail_response3() function. The response could
- * be destroyed right after call of this function.
- *
- * Params:
- *  connection = the MHD connection structure
- *  realm = the realm presented to the client
- *  prefer_utf8 = if not set to `MHD_NO`, parameter'charset="UTF-8"' will
- *                    be added, indicating for client that UTF-8 encoding
- *                    is preferred
- *  response = the response object to modify and queue; the NULL
- *                 is tolerated
- * Returns: `MHD_YES` on success, `MHD_NO` otherwise
- * Note: Available since `MHD_VERSION` 0x00097516
- * Ingroup: authentication
- */
-MHD_Result MHD_queue_basic_auth_fail_response3(MHD_Connection *connection,
-                                     const(char) *realm,
-                                     int prefer_utf8,
-                                     MHD_Response *response);
-
-
-/**
  * Queues a response to request basic authentication from the client
  * The given response object is expected to include the payload for
  * the response; the "WWW-Authenticate" header will be added and the
@@ -1704,7 +1102,7 @@ MHD_Result MHD_queue_basic_auth_fail_response3(MHD_Connection *connection,
  *  realm = the realm presented to the client
  *  response = response object to modify and queue; the NULL is tolerated
  * Returns: `MHD_YES` on success, `MHD_NO` otherwise
- * Deprecated: use MHD_queue_basic_auth_fail_response3()
+ * Deprecated: use MHD_queue_basic_auth_required_response3()
  * Ingroup: authentication
  */
 MHD_Result MHD_queue_basic_auth_fail_response(MHD_Connection *connection,
@@ -1934,6 +1332,33 @@ static if (MHD_VERSION >= LibMicroHTTPDSupport.v000966)
                                 MHD_Response *response,
                                 int signal_stale,
                                 MHD_DigestAuthAlgorithm algo);
+
+    /**
+     * Authenticates the authorization header sent by the client
+     * Uses `MHD_DIGEST_ALG_MD5` (required, as @a digest is of fixed
+     * size).
+     *
+     * Params:
+     *  connection = The MHD connection structure
+     *  realm = The realm presented to the client
+     *  username = The username needs to be authenticated
+     *  digest = An `unsigned char *' pointer to the binary hash
+     *    for the precalculated hash value "username:realm:password";
+     *    length must be `MHD_MD5_DIGEST_SIZE` bytes
+     *  nonce_timeout = The amount of time for a nonce to be
+     *      invalid in seconds
+     * Returns: `MHD_YES` if authenticated, `MHD_NO` if not,
+     *         `MHD_INVALID_NONCE` if nonce is invalid or stale
+     * Note: Available since `MHD_VERSION` 0x00096000
+     * Deprecated: use `MHD_digest_auth_check_digest3()`
+     * Ingroup: authentication
+     */
+    int MHD_digest_auth_check_digest(MHD_Connection *connection,
+                                  const(char) *realm,
+                                  const(char) *username,
+                                  //const uint8_t digest[MHD_MD5_DIGEST_SIZE],
+                                  const(uint8_t) *digest,
+                                  uint nonce_timeout);
 }
 
 
@@ -2088,4 +1513,612 @@ static if (MHD_VERSION >= LibMicroHTTPDSupport.v000975)
                                     uint iovcnt,
                                     MHD_ContentReaderFreeCallback free_cb,
                                     void *cls);
+
+    /**
+     * Returns the length of the string reason phrase for a response code.
+     *
+     * If message string is not available for a status code,
+     * 0 is returned.
+     */
+    size_t MHD_get_reason_phrase_len_for(uint code);
+}
+
+
+static if (MHD_VERSION >= LibMicroHTTPDSupport.v001001)
+{
+    /**
+     * Obtain timeout value for external polling function for this daemon.
+     *
+     * This function set value to the amount of milliseconds for which polling
+     * function (`select()`, `poll()` or epoll) should at most block, not the
+     * timeout value set for connections.
+     *
+     * Any "external" sockets polling function must be called with the timeout
+     * value provided by this function. Smaller timeout values can be used for
+     * polling function if it is required for any reason, but using larger
+     * timeout value or no timeout (indefinite timeout) when this function
+     * return `MHD_YES` will break MHD processing logic and result in "hung"
+     * connections with data pending in network buffers and other problems.
+     *
+     * It is important to always use this function (or `MHD_get_timeout()`,
+     * `MHD_get_timeout64s()`, `MHD_get_timeout_i()` functions) when "external"
+     * polling is used.
+     * If this function returns `MHD_YES` then `MHD_run()` (or `MHD_run_from_select()`)
+     * must be called right after return from polling function, regardless of
+     * the states of MHD FDs.
+     *
+     * In practice, if `MHD_YES` is returned then `MHD_run()` (or
+     * `MHD_run_from_select()`) must be called not later than @a timeout
+     * millisecond even if no activity is detected on sockets by sockets
+     * polling function.
+     *
+     * Params:
+     *  daemon = daemon to query for timeout
+     *  timeout = the pointer to the variable to be set to the
+     *                  timeout (in milliseconds)
+     * Returns: `MHD_YES` if timeout value has been set,
+     *         `MHD_NO` if timeouts are not used and no data processing is pending.
+     * Note: Available since `MHD_VERSION` 0x00097508
+     * Ingroup: event
+     */
+    MHD_Result MHD_get_timeout64(MHD_Daemon *daemon, uint64_t *timeout);
+
+    /**
+     * Obtain timeout value for external polling function for this daemon.
+     *
+     * This function set value to the amount of milliseconds for which polling
+     * function (`select()`, `poll()` or epoll) should at most block, not the
+     * timeout value set for connections.
+     *
+     * Any "external" sockets polling function must be called with the timeout
+     * value provided by this function (if returned value is non-negative).
+     * Smaller timeout values can be used for polling function if it is required
+     * for any reason, but using larger timeout value or no timeout (indefinite
+     * timeout) when this function returns non-negative value will break MHD
+     * processing logic and result in "hung" connections with data pending in
+     * network buffers and other problems.
+     *
+     * It is important to always use this function (or `MHD_get_timeout()`,
+     * `MHD_get_timeout64()`, `MHD_get_timeout_i()` functions) when "external"
+     * polling is used.
+     * If this function returns non-negative value then `MHD_run()` (or
+     * `MHD_run_from_select()`) must be called right after return from polling
+     * function, regardless of the states of MHD FDs.
+     *
+     * In practice, if zero or positive value is returned then `MHD_run()` (or
+     * `MHD_run_from_select()`) must be called not later than returned amount of
+     * millisecond even if no activity is detected on sockets by sockets
+     * polling function.
+     *
+     * Params: daemon = the daemon to query for timeout
+     * Returns: -1 if connections' timeouts are not set and no data processing
+     *         is pending, so external polling function may wait for sockets
+     *         activity for indefinite amount of time,
+     *         otherwise returned value is the the maximum amount of millisecond
+     *         that external polling function must wait for the activity of FDs.
+     * Note: Available since `MHD_VERSION` 0x00097509
+     * Ingroup: event
+     */
+    int64_t MHD_get_timeout64s(MHD_Daemon *daemon);
+
+    /**
+     * Obtain timeout value for external polling function for this daemon.
+     *
+     * This function set value to the amount of milliseconds for which polling
+     * function (`select()`, `poll()` or epoll) should at most block, not the
+     * timeout value set for connections.
+     *
+     * Any "external" sockets polling function must be called with the timeout
+     * value provided by this function (if returned value is non-negative).
+     * Smaller timeout values can be used for polling function if it is required
+     * for any reason, but using larger timeout value or no timeout (indefinite
+     * timeout) when this function returns non-negative value will break MHD
+     * processing logic and result in "hung" connections with data pending in
+     * network buffers and other problems.
+     *
+     * It is important to always use this function (or `MHD_get_timeout()`,
+     * `MHD_get_timeout64()`, `MHD_get_timeout64s()` functions) when "external"
+     * polling is used.
+     * If this function returns non-negative value then `MHD_run()` (or
+     * `MHD_run_from_select()`) must be called right after return from polling
+     * function, regardless of the states of MHD FDs.
+     *
+     * In practice, if zero or positive value is returned then `MHD_run()` (or
+     * `MHD_run_from_select()`) must be called not later than returned amount of
+     * millisecond even if no activity is detected on sockets by sockets
+     * polling function.
+     *
+     * Params: daemon = the daemon to query for timeout
+     * Returns: -1 if connections' timeouts are not set and no data processing
+     *         is pending, so external polling function may wait for sockets
+     *         activity for indefinite amount of time,
+     *         otherwise returned value is the the maximum amount of millisecond
+     *         (capped at INT_MAX) that external polling function must wait
+     *         for the activity of FDs.
+     * Note: Available since `MHD_VERSION` 0x00097510
+     * Ingroup: event
+     */
+    int MHD_get_timeout_i(MHD_Daemon *daemon);
+
+    /**
+     * Create a response object with the content of provided statically allocated
+     * buffer used as the response body.
+     *
+     * The buffer must be valid for the lifetime of the response. The easiest way
+     * to achieve this is to use a statically allocated buffer.
+     *
+     * The response object can be extended with header information and then
+     * be used any number of times.
+     *
+     * If response object is used to answer HEAD request then the body
+     * of the response is not used, while all headers (including automatic
+     * headers) are used.
+     *
+     * Params:
+     *  size = the size of the data in @a buffer, can be zero
+     *  buffer = the buffer with the data for the response body, can be NULL
+     *               if @a size is zero
+     * Returns: NULL on error (i.e. invalid arguments, out of memory)
+     * Note: Available since `MHD_VERSION` 0x00097506
+     * Ingroup: response
+     */
+    MHD_Response* MHD_create_response_from_buffer_static(size_t size,
+                                            const(void) *buffer);
+
+    /**
+     * Create a response object with the content of provided temporal buffer
+     * used as the response body.
+     *
+     * An internal copy of the buffer will be made automatically, so buffer have
+     * to be valid only during the call of this function (as a typical example:
+     * buffer is a local (non-static) array).
+     *
+     * The response object can be extended with header information and then
+     * be used any number of times.
+     *
+     * If response object is used to answer HEAD request then the body
+     * of the response is not used, while all headers (including automatic
+     * headers) are used.
+     *
+     * Params:
+     *  size = the size of the data in @a buffer, can be zero
+     *  buffer = the buffer with the data for the response body, can be NULL
+     *               if @a size is zero
+     * Returns: NULL on error (i.e. invalid arguments, out of memory)
+     * Note: Available since `MHD_VERSION` 0x00097507
+     * Ingroup: response
+     */
+    MHD_Response* MHD_create_response_from_buffer_copy(size_t size,
+                                          const(void) *buffer);
+
+    /**
+     * Create a response object with empty (zero size) body.
+     *
+     * The response object can be extended with header information and then be used
+     * any number of times.
+     *
+     * This function is a faster equivalent of `MHD_create_response_from_buffer` call
+     * with zero size combined with call of `MHD_set_response_options`.
+     *
+     * Params: flags = the flags for the new response object
+     * Returns: NULL on error (i.e. invalid arguments, out of memory),
+     *         the pointer to the created response object otherwise
+     * Note: Available since `MHD_VERSION` 0x00097503
+     * Ingroup: response
+     */
+    MHD_Response* MHD_create_response_empty(MHD_ResponseFlags flags);
+
+    /**
+     * Get digest size for specified algorithm.
+     *
+     * The size of the digest specifies the size of the userhash, userdigest
+     * and other parameters which size depends on used hash algorithm.
+     * Params: algo3 = the algorithm to check
+     * Returns: the size of the digest (either `MHD_MD5_DIGEST_SIZE` or
+     *         `MHD_SHA256_DIGEST_SIZE`/MHD_SHA512_256_DIGEST_SIZE)
+     *         or zero if the input value is not supported or not valid
+     * See_Also: `MHD_digest_auth_calc_userdigest()`
+     * See_Also: `MHD_digest_auth_calc_userhash()`, `MHD_digest_auth_calc_userhash_hex()`
+     * Note: Available since `MHD_VERSION` 0x00097526
+     * Ingroup: authentication
+     */
+    size_t MHD_digest_get_hash_size(MHD_DigestAuthAlgo3 algo3);
+
+    /**
+     * Calculate "userhash", return it as binary data.
+     *
+     * The "userhash" is the hash of the string "username:realm".
+     *
+     * The "Userhash" could be used to avoid sending username in cleartext in Digest
+     * Authorization client's header.
+     *
+     * Userhash is not designed to hide the username in local database or files,
+     * as username in cleartext is required for `MHD_digest_auth_check3()` function
+     * to check the response, but it can be used to hide username in HTTP headers.
+     *
+     * This function could be used when the new username is added to the username
+     * database to save the "userhash" alongside with the username (preferably) or
+     * when loading list of the usernames to generate the userhash for every loaded
+     * username (this will cause delays at the start with the long lists).
+     *
+     * Once "userhash" is generated it could be used to identify users for clients
+     * with "userhash" support.
+     * Avoid repetitive usage of this function for the same username/realm
+     * combination as it will cause excessive CPU load; save and re-use the result
+     * instead.
+     *
+     * Params:
+     *  algo3 = the algorithm for userhash calculations
+     *  username = the username
+     *  realm = the realm
+     *  userhash_bin = the output buffer for userhash as binary data;
+     *                          if this function succeeds, then this buffer has
+     *                          `MHD_digest_get_hash_size`(algo3) bytes of userhash
+     *                          upon return
+     *  bin_buf_size = the size of the @a userhash_bin buffer, must be
+     *                     at least `MHD_digest_get_hash_size`(algo3) bytes long
+     * Returns: MHD_YES on success,
+     *         MHD_NO if @a bin_buf_size is too small or if @a algo3 algorithm is
+     *         not supported (or external error has occurred,
+     *         see `MHD_FEATURE_EXTERN_HASH`)
+     * Note: Available since `MHD_VERSION` 0x00097535
+     * Ingroup: authentication
+     */
+    MHD_Result MHD_digest_auth_calc_userhash(MHD_DigestAuthAlgo3 algo3,
+                                   const(char) *username,
+                                   const(char) *realm,
+                                   void *userhash_bin,
+                                   size_t bin_buf_size);
+
+    /**
+     * Calculate "userhash", return it as hexadecimal data.
+     *
+     * The "userhash" is the hash of the string "username:realm".
+     *
+     * The "Userhash" could be used to avoid sending username in cleartext in Digest
+     * Authorization client's header.
+     *
+     * Userhash is not designed to hide the username in local database or files,
+     * as username in cleartext is required for `MHD_digest_auth_check3()` function
+     * to check the response, but it can be used to hide username in HTTP headers.
+     *
+     * This function could be used when the new username is added to the username
+     * database to save the "userhash" alongside with the username (preferably) or
+     * when loading list of the usernames to generate the userhash for every loaded
+     * username (this will cause delays at the start with the long lists).
+     *
+     * Once "userhash" is generated it could be used to identify users for clients
+     * with "userhash" support.
+     * Avoid repetitive usage of this function for the same username/realm
+     * combination as it will cause excessive CPU load; save and re-use the result
+     * instead.
+     *
+     * Params:
+     *  algo3 = the algorithm for userhash calculations
+     *  username = the username
+     *  realm = the realm
+     *  userhash_hex = the output buffer for userhash as hex data;
+     *                          if this function succeeds, then this buffer has
+     *                          `MHD_digest_get_hash_size`(algo3)*2 chars long
+     *                          userhash string
+     *  hex_buf_size = the size of the @a userhash_bin buffer, must be
+     *                     at least `MHD_digest_get_hash_size`(algo3)*2+1 chars long
+     * Returns: MHD_YES on success,
+     *         MHD_NO if @a bin_buf_size is too small or if @a algo3 algorithm is
+     *         not supported (or external error has occurred,
+     *         see `MHD_FEATURE_EXTERN_HASH`).
+     * Note: Available since `MHD_VERSION` 0x00097535
+     * Ingroup: authentication
+     */
+    MHD_Result MHD_digest_auth_calc_userhash_hex(MHD_DigestAuthAlgo3 algo3,
+                                       const(char) *username,
+                                       const(char) *realm,
+                                       char *userhash_hex,
+                                       size_t hex_buf_size);
+
+    /**
+     * Get information about Digest Authorization client's header.
+     *
+     * Params: connection = The MHD connection structure
+     * Returns: NULL if no valid Digest Authorization header is used in the request;
+     *         a pointer to the structure with information if the valid request
+     *         header found, free using `MHD_free()`.
+     * See_Also: `MHD_digest_auth_get_username3()`
+     * Note: Available since `MHD_VERSION` 0x00097519
+     * Ingroup: authentication
+     */
+    MHD_DigestAuthInfo* MHD_digest_auth_get_request_info3(MHD_Connection *connection);
+
+    /**
+     * Get the username from Digest Authorization client's header.
+     *
+     * Params: connection = The MHD connection structure
+     * Returns: NULL if no valid Digest Authorization header is used in the request,
+     *         or no username parameter is present in the header, or username is
+     *         provided incorrectly by client (see description for
+     *         `MHD_DIGEST_AUTH_UNAME_TYPE_INVALID`);
+     *         a pointer structure with information if the valid request header
+     *         found, free using `MHD_free()`.
+     * See_Also: `MHD_digest_auth_get_request_info3()` provides more complete information
+     * Note: Available since `MHD_VERSION` 0x00097519
+     * Ingroup: authentication
+     */
+    MHD_DigestAuthUsernameInfo* MHD_digest_auth_get_username3(MHD_Connection *connection);
+
+    /**
+     * Authenticates the authorization header sent by the client.
+     *
+     * If RFC2069 mode is allowed by setting bit `MHD_DIGEST_AUTH_QOP_NONE` in
+     * @a mqop and the client uses this mode, then server generated nonces are
+     * used as one-time nonces because nonce-count is not supported in this old RFC.
+     * Communication in this mode is very inefficient, especially if the client
+     * requests several resources one-by-one as for every request new nonce must be
+     * generated and client repeat all requests twice (first time to get a new
+     * nonce and second time to perform an authorised request).
+     *
+     * Params:
+     *  connection = the MHD connection structure
+     *  realm = the realm to be used for authorization of the client
+     *  username = the username needs to be authenticated, must be in clear text
+     *                 even if userhash is used by the client
+     *  password = the password used in the authentication
+     *  nonce_timeout = the nonce validity duration in seconds
+     *  max_nc = the maximum allowed nc (Nonce Count) value, if client's nc
+     *               exceeds the specified value then MHD_DAUTH_NONCE_STALE is
+     *               returned;
+     *               zero for no limit
+     *  mqop = the QOP to use
+     *  malgo3 = digest algorithms allowed to use, fail if algorithm used
+     *               by the client is not allowed by this parameter
+     * Returns: `MHD_DAUTH_OK` if authenticated,
+     *         the error code otherwise
+     * Note: Available since `MHD_VERSION` 0x00097528
+     * Ingroup: authentication
+     */
+    MHD_DigestAuthResult MHD_digest_auth_check3(MHD_Connection *connection,
+                            const(char) *realm,
+                            const(char) *username,
+                            const(char) *password,
+                            uint nonce_timeout,
+                            uint32_t max_nc,
+                            MHD_DigestAuthMultiQOP mqop,
+                            MHD_DigestAuthMultiAlgo3 malgo3);
+
+    /**
+     * Calculate userdigest, return it as binary data.
+     *
+     * The "userdigest" is the hash of the "username:realm:password" string.
+     *
+     * The "userdigest" can be used to avoid storing the password in clear text
+     * in database/files
+     *
+     * This function is designed to improve security of stored credentials,
+     * the "userdigest" does not improve security of the authentication process.
+     *
+     * The results can be used to store username & userdigest pairs instead of
+     * username & password pairs. To further improve security, application may
+     * store username & userhash & userdigest triplets.
+     *
+     * Params:
+     *  algo3 = the digest algorithm
+     *  username = the username
+     *  realm = the realm
+     *  password = the password, must be zero-terminated
+     *  userdigest_bin = the output buffer for userdigest;
+     *                            if this function succeeds, then this buffer has
+     *                            `MHD_digest_get_hash_size`(algo3) bytes of
+     *                            userdigest upon return
+     *  userdigest_bin = the size of the @a userdigest_bin buffer, must be
+     *                       at least `MHD_digest_get_hash_size`(algo3) bytes long
+     * Returns: MHD_YES on success,
+     *         MHD_NO if @a userdigest_bin is too small or if @a algo3 algorithm is
+     *         not supported (or external error has occurred,
+     *         see `MHD_FEATURE_EXTERN_HASH`).
+     * See_Also: `MHD_digest_auth_check_digest3()`
+     * Note: Available since `MHD_VERSION` 0x00097535
+     * Ingroup: authentication
+     */
+    MHD_Result MHD_digest_auth_calc_userdigest(MHD_DigestAuthAlgo3 algo3,
+                                     const(char) *username,
+                                     const(char) *realm,
+                                     const(char) *password,
+                                     void *userdigest_bin,
+                                     size_t bin_buf_size);
+
+    /**
+     * Authenticates the authorization header sent by the client by using
+     * hash of "username:realm:password".
+     *
+     * If RFC2069 mode is allowed by setting bit `MHD_DIGEST_AUTH_QOP_NONE` in
+     * @a mqop and the client uses this mode, then server generated nonces are
+     * used as one-time nonces because nonce-count is not supported in this old RFC.
+     * Communication in this mode is very inefficient, especially if the client
+     * requests several resources one-by-one as for every request new nonce must be
+     * generated and client repeat all requests twice (first time to get a new
+     * nonce and second time to perform an authorised request).
+     *
+     * Params:
+     *  connection = the MHD connection structure
+     *  realm = the realm to be used for authorization of the client
+     *  username = the username needs to be authenticated, must be in clear text
+     *                 even if userhash is used by the client
+     *  userdigest = the precalculated binary hash of the string
+     *                   "username:realm:password",
+     *                   see `MHD_digest_auth_calc_userdigest()`
+     *  userdigest_size = the size of the @a userdigest in bytes, must match the
+     *                        hashing algorithm (see `MHD_MD5_DIGEST_SIZE`,
+     *                        `MHD_SHA256_DIGEST_SIZE`, `MHD_SHA512_256_DIGEST_SIZE`,
+     *                        `MHD_digest_get_hash_size()`)
+     *  nonce_timeout = the period of seconds since nonce generation, when
+     *                      the nonce is recognised as valid and not stale.
+     *  max_nc = the maximum allowed nc (Nonce Count) value, if client's nc
+     *               exceeds the specified value then MHD_DAUTH_NONCE_STALE is
+     *               returned;
+     *               zero for no limit
+     *  mqop = the QOP to use
+     *  malgo3 = digest algorithms allowed to use, fail if algorithm used
+     *               by the client is not allowed by this parameter;
+     *               more than one base algorithms (MD5, SHA-256, SHA-512/256)
+     *               cannot be used at the same time for this function
+     *               as @a userdigest must match specified algorithm
+     * Returns: `MHD_DAUTH_OK` if authenticated,
+     *         the error code otherwise
+     * See_Also: `MHD_digest_auth_calc_userdigest()`
+     * Note: Available since `MHD_VERSION` 0x00097528
+     * Ingroup: authentication
+     */
+    MHD_DigestAuthResult MHD_digest_auth_check_digest3(MHD_Connection *connection,
+                                   const(char) *realm,
+                                   const(char) *username,
+                                   const(void) *userdigest,
+                                   size_t userdigest_size,
+                                   uint nonce_timeout,
+                                   uint32_t max_nc,
+                                   MHD_DigestAuthMultiQOP mqop,
+                                   MHD_DigestAuthMultiAlgo3 malgo3);
+
+    /**
+     * Queues a response to request authentication from the client
+     *
+     * This function modifies provided @a response. The @a response must not be
+     * reused and should be destroyed (by `MHD_destroy_response()`) after call of
+     * this function.
+     *
+     * If @a mqop allows both RFC 2069 (MHD_DIGEST_AUTH_QOP_NONE) and QOP with
+     * value, then response is formed like if MHD_DIGEST_AUTH_QOP_NONE bit was
+     * not set, because such response should be backward-compatible with RFC 2069.
+     *
+     * If @a mqop allows only MHD_DIGEST_AUTH_MULT_QOP_NONE, then the response is
+     * formed in strict accordance with RFC 2069 (no 'qop', no 'userhash', no
+     * 'charset'). For better compatibility with clients, it is recommended (but
+     * not required) to set @a domain to NULL in this mode.
+     *
+     * Params:
+     *  connection = the MHD connection structure
+     *  realm = the realm presented to the client
+     *  opaque = the string for opaque value, can be NULL, but NULL is
+     *               not recommended for better compatibility with clients;
+     *               the recommended format is hex or Base64 encoded string
+     *  domain = the optional space-separated list of URIs for which the
+     *               same authorisation could be used, URIs can be in form
+     *               "path-absolute" (the path for the same host with initial slash)
+     *               or in form "absolute-URI" (the full path with protocol), in
+     *               any case client may assume that URI is in the same "protection
+     *               space" if it starts with any of values specified here;
+     *               could be NULL (clients typically assume that the same
+     *               credentials could be used for any URI on the same host)
+     *  response = the reply to send; should contain the "access denied"
+     *                 body; note that this function sets the "WWW Authenticate"
+     *                 header and that the caller should not do this;
+     *                 the NULL is tolerated
+     *  signal_stale = set to `MHD_YES` if the nonce is stale to add 'stale=true'
+     *                     to the authentication header, this instructs the client
+     *                     to retry immediately with the new nonce and the same
+     *                     credentials, without asking user for the new password
+     *  qop = the QOP to use
+     *  algo = digest algorithm to use, MHD selects; if several algorithms
+     *               are allowed then MD5 is preferred (currently, may be changed
+     *               in next versions)
+     *  userhash_support = if set to non-zero value (`MHD_YES`) then support of
+     *                         userhash is indicated, the client may provide
+     *                         hash("username:realm") instead of username in
+     *                         clear text;
+     *                         note that clients are allowed to provide the username
+     *                         in cleartext even if this parameter set to non-zero;
+     *                         when userhash is used, application must be ready to
+     *                         identify users by provided userhash value instead of
+     *                         username; see `MHD_digest_auth_calc_userhash()` and
+     *                         `MHD_digest_auth_calc_userhash_hex()`
+     *  prefer_utf8 = if not set to `MHD_NO`, parameter 'charset=UTF-8' is
+     *                    added, indicating for the client that UTF-8 encoding
+     *                    is preferred
+     * Returns: `MHD_YES` on success, `MHD_NO` otherwise
+     * Note: Available since `MHD_VERSION` 0x00097526
+     * Ingroup: authentication
+     */
+    MHD_Result MHD_queue_auth_required_response3(MHD_Connection *connection,
+                                       const(char) *realm,
+                                       const(char) *opaque,
+                                       const(char) *domain,
+                                       MHD_Response *response,
+                                       int signal_stale,
+                                       MHD_DigestAuthMultiQOP qop,
+                                       MHD_DigestAuthMultiAlgo3 algo,
+                                       int userhash_support,
+                                       int prefer_utf8);
+
+    /**
+     * Get the username and password from the Basic Authorisation header
+     * sent by the client
+     *
+     * Params: connection = the MHD connection structure
+     * Returns: NULL if no valid Basic Authentication header is present in
+     *         current request, or
+     *         pointer to structure with username and password, which must be
+     *         freed by `MHD_free()`.
+     * Note: Available since `MHD_VERSION` 0x00097517
+     * Ingroup: authentication
+     */
+    MHD_BasicAuthInfo* MHD_basic_auth_get_username_password3(MHD_Connection *connection);
+
+    /**
+     * Queues a response to request basic authentication from the client.
+     *
+     * The given response object is expected to include the payload for
+     * the response; the "WWW-Authenticate" header will be added and the
+     * response queued with the 'UNAUTHORIZED' status code.
+     *
+     * See RFC 7617#section-2 for details.
+     *
+     * The @a response is modified by this function. The modified response object
+     * can be used to respond subsequent requests by `MHD_queue_response()`
+     * function with status code `MHD_HTTP_UNAUTHORIZED` and must not be used again
+     * with MHD_queue_basic_auth_required_response3() function. The response could
+     * be destroyed right after call of this function.
+     *
+     * Params:
+     *  connection = the MHD connection structure
+     *  realm = the realm presented to the client
+     *  prefer_utf8 = if not set to `MHD_NO`, parameter'charset="UTF-8"' will
+     *                    be added, indicating for client that UTF-8 encoding
+     *                    is preferred
+     *  response = the response object to modify and queue; the NULL
+     *                 is tolerated
+     * Returns: `MHD_YES` on success, `MHD_NO` otherwise
+     * Note: Available since `MHD_VERSION` 0x00097516
+     * Ingroup: authentication
+     */
+    MHD_Result MHD_queue_basic_auth_required_response3(MHD_Connection *connection,
+        const(char) *realm,
+        int prefer_utf8,
+        MHD_Response *response);
+
+    /**
+     * Run webserver operations given sets of ready socket handles.
+     *
+     * Same as `MHD_run_from_select()`, but takes the `FD_SETSIZE` used
+     * to build the sets, for when it differs from the one MHD was built with.
+     *
+     * Params:
+     *  daemon = daemon to run select loop for
+     *  read_fd_set = read set
+     *  write_fd_set = write set
+     *  except_fd_set = except set
+     *  fd_setsize = value of `FD_SETSIZE` used when sets were created
+     * Returns: `MHD_NO` on serious errors, `MHD_YES` on success
+     * Note: Available since `MHD_VERSION` 0x00097701
+     * Ingroup: event
+     */
+    MHD_Result MHD_run_from_select2(MHD_Daemon *daemon,
+        const(fd_set) *read_fd_set,
+        const(fd_set) *write_fd_set,
+        const(fd_set) *except_fd_set,
+        uint fd_setsize);
+
+    /**
+     * Get the library version in packed BCD form, see `MHD_VERSION`.
+     *
+     * Note: Available since `MHD_VERSION` 0x00097601
+     */
+    uint32_t MHD_get_version_bin();
 }

@@ -136,11 +136,13 @@ version (Posix)
 {
     enum MHD_POSIX_SOCKETS = 1;
     alias MHD_socket = int;
+    enum MHD_socket MHD_INVALID_SOCKET = -1;
 }
 else version (Windows)
 {
-    enum MHD_WINDOWS_SOCKETS = 1;
+    enum MHD_WINSOCK_SOCKETS = 1;
     alias MHD_socket = SOCKET;
+    enum MHD_socket MHD_INVALID_SOCKET = INVALID_SOCKET;
 }
 
 /*
@@ -3517,24 +3519,6 @@ enum : MHD_DigestAuthResult
  * Ingroup: authentication
  */
 enum MHD_INVALID_NONCE = -1;
-
-
-/**
- * Get the username from the authorization header sent by the client
- *
- * This function supports username in standard and extended notations.
- * "userhash" is not supported by this function.
- *
- * Params: connection = The MHD connection structure
- * Returns: NULL if no username could be found, username provided as
- *         "userhash", extended notation broken or memory allocation error
- *         occurs;
- *         a pointer to the username if found, free using `MHD_free()`.
- * Warning: Returned value must be freed by `MHD_free()`.
- * See_Also: `MHD_digest_auth_get_username3()`
- * Ingroup: authentication
- */
-char* MHD_digest_auth_get_username(MHD_Connection *connection);
 
 
 /**

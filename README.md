@@ -7,17 +7,16 @@ On Windows, you'll need the
 [libmicrohttpd-latest-w32-bin.zip](https://www.gnu.org/software/libmicrohttpd/)
 archive.
 
-On Ubuntu, you'll need the `libmicrohttpd12` (or `libmicrohttpd12t64`) package for
-the shared library. Otherwise, for the static configuration, the `libmicrohttpd-dev`
-package (for `libmicrohttpd.a`).
+On Debian and Ubuntu, you'll need the `libmicrohttpd12` (or `libmicrohttpd12t64`)
+package for the shared library. The static configurations also need the
+`libmicrohttpd-dev` package to link.
 
-The example supports both dynamic and static configuration.
+To run the example, execute `dub :example`, or `dub :example -c static` for the
+static configuration. Both use BetterC and work with dmd and ldc2.
 
-To run the example, execute `dub :example` (dmd will have issues with BetterC).
-
-Notes:
-- Static config makes the dynamic dependencies more explicit.
-- `dub :example -c static --compiler=ldc2` for static example.
+The static configuration links libmicrohttpd at build time, so the dependency
+shows up in the executable (e.g., `ldd`). The dynamic configuration loads it at
+runtime.
 
 # Configuration
 

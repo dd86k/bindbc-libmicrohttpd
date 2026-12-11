@@ -47,7 +47,10 @@ so 0.9.72 additions come with 0.9.75 and 0.9.77 additions come with 1.0.0.
 Constants are not gated.
 
 With the dynamic configuration, loading a library older than the configured
-version returns `LibMicroHTTPDSupport.badLibrary`.
+version returns `LibMicroHTTPDSupport.badLibrary`, either from missing symbols
+or from the version reported by `MHD_get_version()`.
+`loadedLibMicroHTTPDVersion()` returns that version in packed BCD form (0 if
+unknown), also after a `badLibrary` result.
 
 The `MHD_VERSION` constant is defined depending on the version configured.
 

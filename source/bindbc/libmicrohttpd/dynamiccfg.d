@@ -480,7 +480,6 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
         return LibMicroHTTPDSupport.noLibrary;
     
     size_t ecount = errorCount;
-    //LibMicroHTTPDSupport support = LibMicroHTTPDSupport.badLibrary;
     
     bindSymbol(lib, cast(void**)&MHD_get_reason_phrase_for, "MHD_get_reason_phrase_for");
     
@@ -589,8 +588,62 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
         bindSymbol(lib, cast(void**)&MHD_get_connection_URI_path_n, "MHD_get_connection_URI_path_n");
     }
     
-    //TODO: Check version
-    //const(char)* ver = MHD_get_version();
+    loadedVersion = MHD_get_version != null ? parseVersion(MHD_get_version()) : 0;
+    if (ecount != errorCount || loadedVersion < MHD_VERSION)
+        return LibMicroHTTPDSupport.badLibrary;
     
-    return ecount != errorCount ? LibMicroHTTPDSupport.badLibrary : MHD_VERSION;
+    return MHD_VERSION;
+}
+
+/// Packed BCD version of the last loaded library, see `MHD_VERSION`, or 0 if unknown
+public uint loadedLibMicroHTTPDVersion() @nogc nothrow
+{
+    return loadedVersion;
+}
+
+/// Packed BCD version reported by the last loaded library, or 0
+private __gshared uint loadedVersion;
+
+/// Parse a "major.minor.patch" version string into packed BCD, or 0 if malformed
+private uint parseVersion(const(char)* str) @nogc nothrow pure
+{
+    if (str == null)
+        return 0;
+    
+    uint result;
+    int shift = 24;
+    for (;;)
+    {
+        uint part;
+        int digits;
+        for (; *str >= '0' && *str <= '9'; ++str)
+        {
+            if (++digits > 2)
+                return 0;
+            part = part * 10 + (*str - '0');
+        }
+        if (digits == 0)
+            return 0;
+        result |= ((part / 10) << 4 | part % 10) << shift;
+        if (shift == 0 || *str != '.')
+            break;
+        ++str;
+        shift -= 8;
+    }
+    
+    // NOTE: Build component is optional, suffixes like "-rc1" are ignored
+    return shift <= 8 ? result : 0;
+}
+
+unittest
+{
+    assert(parseVersion("0.9.59") == 0x00095900);
+    assert(parseVersion("0.9.75") == 0x00097500);
+    assert(parseVersion("1.0.11") == 0x01001100);
+    assert(parseVersion("0.9.77.1") == 0x00097701);
+    assert(parseVersion("1.0.1-git") == 0x01000100);
+    assert(parseVersion("1.0") == 0);
+    assert(parseVersion("1.0.100") == 0);
+    assert(parseVersion("") == 0);
+    assert(parseVersion(null) == 0);
 }

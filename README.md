@@ -21,11 +21,24 @@ Notes:
 
 # Configuration
 
+| DUB configuration | Binding | BetterC |
+|---|---|---|
+| `dynamic` (default) | Dynamic | No |
+| `dynamicBC` | Dynamic | Yes |
+| `static` | Static | No |
+| `staticBC` | Static | Yes |
+
+```sdl
+subConfiguration "bindbc-libmicrohttpd" "staticBC"
+```
+
 ## Static
 
-To get the static configuration, set `BindBC_LibMicroHTTPD_Static` version.
+The static configurations set the `BindBC_LibMicroHTTPD_Static` version and
+link `microhttpd` on POSIX. On Windows, add the import library to `libs`.
 
-It also respects the `BindBC_Static` version.
+Setting `BindBC_LibMicroHTTPD_Static` or `BindBC_Static` without these
+configurations also works.
 
 ## Versioning
 

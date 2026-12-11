@@ -7,16 +7,13 @@ license "Boost"
 
 dependency "bindbc-libmicrohttpd" path="../"
 
-dependency "bindbc-loader" version="~>1.1.5"
-subConfiguration "bindbc-loader" "yesBC" # needs dependency directive to work
-
 dflags "-betterC" platform="dmd"
 dflags "-betterC" platform="ldc"
 
 configuration "default" {
+	subConfiguration "bindbc-libmicrohttpd" "dynamicBC"
 }
 
 configuration "static" {
-	versions "BindBC_LibMicroHTTPD_Static"
-	libs "microhttpd"
+	subConfiguration "bindbc-libmicrohttpd" "staticBC"
 }

@@ -465,6 +465,8 @@ enum MHD_HTTP_HEADER_ACCEPT_DATETIME = "Accept-Datetime";
 enum MHD_HTTP_HEADER_ACCEPT_FEATURES = "Accept-Features";
 /// Permanent.     https://www.w3.org/TR/ldp/
 enum MHD_HTTP_HEADER_ACCEPT_POST  = "Accept-Post";
+/// Permanent.     RFC-ietf-httpbis-message-signatures-19, Section 5.1: HTTP Message Signatures
+enum MHD_HTTP_HEADER_ACCEPT_SIGNATURE = "Accept-Signature";
 /// Permanent.     https://fetch.spec.whatwg.org/#http-access-control-allow-credentials
 enum MHD_HTTP_HEADER_ACCESS_CONTROL_ALLOW_CREDENTIALS = "Access-Control-Allow-Credentials";
 /// Permanent.     https://fetch.spec.whatwg.org/#http-access-control-allow-headers
@@ -505,12 +507,24 @@ enum MHD_HTTP_HEADER_C_PEP        = "C-PEP";
 enum MHD_HTTP_HEADER_CAL_MANAGED_ID = "Cal-Managed-ID";
 /// Permanent.     RFC7809, Section 7.1
 enum MHD_HTTP_HEADER_CALDAV_TIMEZONES = "CalDAV-Timezones";
+/// Permanent.     RFC9297
+enum MHD_HTTP_HEADER_CAPSULE_PROTOCOL = "Capsule-Protocol";
+/// Permanent.     RFC9213: Targeted HTTP Cache Control
+enum MHD_HTTP_HEADER_CDN_CACHE_CONTROL = "CDN-Cache-Control";
 /// Permanent.     RFC8586
 enum MHD_HTTP_HEADER_CDN_LOOP     = "CDN-Loop";
 /// Permanent.     RFC8739, Section 3.3
 enum MHD_HTTP_HEADER_CERT_NOT_AFTER = "Cert-Not-After";
 /// Permanent.     RFC8739, Section 3.3
 enum MHD_HTTP_HEADER_CERT_NOT_BEFORE = "Cert-Not-Before";
+/// Permanent.     Clear Site Data
+enum MHD_HTTP_HEADER_CLEAR_SITE_DATA = "Clear-Site-Data";
+/// Permanent.     RFC9440, Section 2: Client-Cert HTTP Header Field
+enum MHD_HTTP_HEADER_CLIENT_CERT  = "Client-Cert";
+/// Permanent.     RFC9440, Section 2: Client-Cert HTTP Header Field
+enum MHD_HTTP_HEADER_CLIENT_CERT_CHAIN = "Client-Cert-Chain";
+/// Permanent.     RFC-ietf-httpbis-digest-headers-13, Section 2: Digest Fields
+enum MHD_HTTP_HEADER_CONTENT_DIGEST = "Content-Digest";
 /// Permanent.     RFC6266
 enum MHD_HTTP_HEADER_CONTENT_DISPOSITION = "Content-Disposition";
 /// Permanent.     RFC4229
@@ -553,6 +567,10 @@ enum MHD_HTTP_HEADER_DERIVED_FROM = "Derived-From";
 enum MHD_HTTP_HEADER_DESTINATION  = "Destination";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_DIFFERENTIAL_ID = "Differential-ID";
+/// Permanent.     RFC9449: OAuth 2.0 Demonstrating Proof of Possession (DPoP)
+enum MHD_HTTP_HEADER_DPOP         = "DPoP";
+/// Permanent.     RFC9449: OAuth 2.0 Demonstrating Proof of Possession (DPoP)
+enum MHD_HTTP_HEADER_DPOP_NONCE   = "DPoP-Nonce";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_DIGEST       = "Digest";
 /// Permanent.     RFC8470
@@ -593,6 +611,8 @@ enum MHD_HTTP_HEADER_MEMENTO_DATETIME = "Memento-Datetime";
 enum MHD_HTTP_HEADER_METER        = "Meter";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_NEGOTIATE    = "Negotiate";
+/// Permanent.     Network Error Logging
+enum MHD_HTTP_HEADER_NEL          = "NEL";
 /// Permanent.     OData Version 4.01 Part 1: Protocol; OASIS; Chet_Ensign
 enum MHD_HTTP_HEADER_ODATA_ENTITYID = "OData-EntityId";
 /// Permanent.     OData Version 4.01 Part 1: Protocol; OASIS; Chet_Ensign
@@ -635,6 +655,8 @@ enum MHD_HTTP_HEADER_POSITION     = "Position";
 enum MHD_HTTP_HEADER_PREFER       = "Prefer";
 /// Permanent.     RFC7240
 enum MHD_HTTP_HEADER_PREFERENCE_APPLIED = "Preference-Applied";
+/// Permanent.     RFC9218: Extensible Prioritization Scheme for HTTP
+enum MHD_HTTP_HEADER_PRIORITY     = "Priority";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_PROFILEOBJECT = "ProfileObject";
 /// Permanent.     RFC4229
@@ -657,12 +679,16 @@ enum MHD_HTTP_HEADER_REDIRECT_REF = "Redirect-Ref";
 enum MHD_HTTP_HEADER_REFRESH      = "Refresh";
 /// Permanent.     RFC8555, Section 6.5.1
 enum MHD_HTTP_HEADER_REPLAY_NONCE = "Replay-Nonce";
+/// Permanent.     RFC-ietf-httpbis-digest-headers-13, Section 3: Digest Fields
+enum MHD_HTTP_HEADER_REPR_DIGEST  = "Repr-Digest";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_SAFE         = "Safe";
 /// Permanent.     RFC6638
 enum MHD_HTTP_HEADER_SCHEDULE_REPLY = "Schedule-Reply";
 /// Permanent.     RFC6638
 enum MHD_HTTP_HEADER_SCHEDULE_TAG = "Schedule-Tag";
+/// Permanent.     Fetch
+enum MHD_HTTP_HEADER_SEC_PURPOSE  = "Sec-Purpose";
 /// Permanent.     RFC8473
 enum MHD_HTTP_HEADER_SEC_TOKEN_BINDING = "Sec-Token-Binding";
 /// Permanent.     RFC6455
@@ -681,6 +707,10 @@ enum MHD_HTTP_HEADER_SECURITY_SCHEME = "Security-Scheme";
 enum MHD_HTTP_HEADER_SERVER_TIMING = "Server-Timing";
 /// Permanent.     RFC6265
 enum MHD_HTTP_HEADER_SET_COOKIE   = "Set-Cookie";
+/// Permanent.     RFC-ietf-httpbis-message-signatures-19, Section 4.2: HTTP Message Signatures
+enum MHD_HTTP_HEADER_SIGNATURE    = "Signature";
+/// Permanent.     RFC-ietf-httpbis-message-signatures-19, Section 4.1: HTTP Message Signatures
+enum MHD_HTTP_HEADER_SIGNATURE_INPUT = "Signature-Input";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_SETPROFILE   = "SetProfile";
 /// Permanent.     RFC5023
@@ -711,6 +741,10 @@ enum MHD_HTTP_HEADER_URGENCY      = "Urgency";
 enum MHD_HTTP_HEADER_URI          = "URI";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_VARIANT_VARY = "Variant-Vary";
+/// Permanent.     RFC-ietf-httpbis-digest-headers-13, Section 4: Digest Fields
+enum MHD_HTTP_HEADER_WANT_CONTENT_DIGEST = "Want-Content-Digest";
+/// Permanent.     RFC-ietf-httpbis-digest-headers-13, Section 4: Digest Fields
+enum MHD_HTTP_HEADER_WANT_REPR_DIGEST = "Want-Repr-Digest";
 /// Permanent.     RFC4229
 enum MHD_HTTP_HEADER_WANT_DIGEST  = "Want-Digest";
 /// Permanent.     https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -733,6 +767,8 @@ enum MHD_HTTP_HEADER_COST         = "Cost";
 enum MHD_HTTP_HEADER_EDIINT_FEATURES = "EDIINT-Features";
 /// Provisional.   OData Version 4.01 Part 1: Protocol; OASIS; Chet_Ensign
 enum MHD_HTTP_HEADER_ISOLATION    = "Isolation";
+/// Provisional.   Permissions Policy
+enum MHD_HTTP_HEADER_PERMISSIONS_POLICY = "Permissions-Policy";
 /// Provisional.   RFC4229
 enum MHD_HTTP_HEADER_MESSAGE_ID   = "Message-ID";
 /// Provisional.   RFC4229
@@ -747,6 +783,10 @@ enum MHD_HTTP_HEADER_REPEATABILITY_FIRST_SENT = "Repeatability-First-Sent";
 enum MHD_HTTP_HEADER_REPEATABILITY_REQUEST_ID = "Repeatability-Request-ID";
 /// Provisional.   Repeatable Requests Version 1.0; OASIS; Chet_Ensign
 enum MHD_HTTP_HEADER_REPEATABILITY_RESULT = "Repeatability-Result";
+/// Provisional.   Reporting API
+enum MHD_HTTP_HEADER_REPORTING_ENDPOINTS = "Reporting-Endpoints";
+/// Provisional.   Global Privacy Control (GPC)
+enum MHD_HTTP_HEADER_SEC_GPC      = "Sec-GPC";
 /// Provisional.   RFC4229
 enum MHD_HTTP_HEADER_RESOLUTION_HINT = "Resolution-Hint";
 /// Provisional.   RFC4229
@@ -1815,7 +1855,22 @@ enum : MHD_OPTION
    * See_Also: `MHD_digest_auth_check3()`, `MHD_digest_auth_check_digest3()`
    * Note: Available since `MHD_VERSION` 0x00097709
    */
-  MHD_OPTION_DIGEST_AUTH_DEFAULT_MAX_NC = 42
+  MHD_OPTION_DIGEST_AUTH_DEFAULT_MAX_NC = 42,
+
+  /**
+   * Allow binary zero (NUL) in the request URI path.
+   * This option must be followed by an `int` argument.
+   * If followed by `0` (default), requests with binary zero (the result of
+   * %00 decoding) in the URI path are rejected.
+   * If followed by `1`, binary zero is allowed and `MHD_AccessHandlerCallback`
+   * gets a null `url` when the path has one. The full path is only available
+   * through `MHD_get_connection_URI_path_n()`.
+   * If followed by `2` (unsafe), binary zero is allowed and
+   * `MHD_AccessHandlerCallback` gets a truncated `url`.
+   * See_Also: `MHD_get_connection_URI_path_n()`
+   * Note: Available since `MHD_VERSION` 0x01000201
+   */
+  MHD_OPTION_ALLOW_BIN_ZERO_IN_URI_PATH = 43
 }
 
 
@@ -3018,10 +3073,26 @@ enum MHD_DigestAuthMultiAlgo3
     MHD_DIGEST_AUTH_ALGO3_SHA512_256_SESSION,
 
   /**
+   * SHA-256 or SHA-512/256 non-session algorithm, MHD will choose
+   * the preferred or the matching one.
+   */
+  MHD_DIGEST_AUTH_MULT_ALGO3_SHA_ANY_NON_SESSION =
+    MHD_DIGEST_AUTH_ALGO3_SHA256 | MHD_DIGEST_AUTH_ALGO3_SHA512_256,
+
+  /**
    * Any non-session algorithm, MHD will choose.
    */
   MHD_DIGEST_AUTH_MULT_ALGO3_ANY_NON_SESSION =
     (0x3F) | MHD_DIGEST_AUTH_ALGO3_NON_SESSION,
+
+  /**
+   * The SHA-256 or SHA-512/256 session algorithm.
+   * Not supported by MHD.
+   * Reserved value.
+   */
+  MHD_DIGEST_AUTH_MULT_ALGO3_SHA_ANY_SESSION =
+    MHD_DIGEST_AUTH_ALGO3_SHA256_SESSION
+    | MHD_DIGEST_AUTH_ALGO3_SHA512_256_SESSION,
 
   /**
    * Any session algorithm, MHD will choose.
@@ -3056,6 +3127,14 @@ enum MHD_DigestAuthMultiAlgo3
   MHD_DIGEST_AUTH_MULT_ALGO3_SHA512_256_ANY =
     MHD_DIGEST_AUTH_MULT_ALGO3_SHA512_256
     | MHD_DIGEST_AUTH_MULT_ALGO3_SHA512_256_SESSION,
+
+  /**
+   * The SHA-256 or SHA-512/256 algorithm, session or non-session.
+   * Currently supported as non-session only.
+   */
+  MHD_DIGEST_AUTH_MULT_ALGO3_SHA_ANY_ANY =
+    MHD_DIGEST_AUTH_MULT_ALGO3_SHA_ANY_NON_SESSION
+    | MHD_DIGEST_AUTH_MULT_ALGO3_SHA_ANY_SESSION,
 
   /**
    * Any algorithm, MHD will choose.
@@ -3837,7 +3916,11 @@ enum : MHD_FEATURE
    * MHD versions before 0x00097514 always support cookie parsing.
    * Note: Available since `MHD_VERSION` 0x00097514
    */
-  MHD_FEATURE_HTTPS_COOKIE_PARSING = 24,
+  MHD_FEATURE_COOKIE_PARSING = 24,
+
+  /// Ditto
+  deprecated("Value MHD_FEATURE_HTTPS_COOKIE_PARSING is deprecated, use MHD_FEATURE_COOKIE_PARSING")
+  MHD_FEATURE_HTTPS_COOKIE_PARSING = MHD_FEATURE_COOKIE_PARSING,
 
   /**
    * Get whether the early version the Digest Authorization (RFC 2069) is
@@ -3911,5 +3994,22 @@ enum : MHD_FEATURE
    * unlikely.
    * Note: Available since `MHD_VERSION` 0x00097540
    */
-  MHD_FEATURE_EXTERN_HASH = 32
+  MHD_FEATURE_EXTERN_HASH = 32,
+
+  /**
+   * Get whether MHD was built with asserts enabled.
+   * For debug builds the error log is always enabled even if `MHD_USE_ERROR_LOG`
+   * is not specified for daemon.
+   * Note: Available since `MHD_VERSION` 0x00097701
+   */
+  MHD_FEATURE_DEBUG_BUILD = 33,
+
+  /**
+   * Get whether MHD was build with support for overridable FD_SETSIZE.
+   * This feature should be always available when the relevant platform ability
+   * is detected.
+   * See_Also: `MHD_OPTION_APP_FD_SETSIZE`
+   * Note: Available since `MHD_VERSION` 0x00097705
+   */
+  MHD_FEATURE_FLEXIBLE_FD_SETSIZE = 34
 }

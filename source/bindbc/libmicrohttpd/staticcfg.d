@@ -1524,7 +1524,7 @@ static if (MHD_VERSION >= LibMicroHTTPDSupport.v000975)
 }
 
 
-static if (MHD_VERSION >= LibMicroHTTPDSupport.v001001)
+static if (MHD_VERSION >= LibMicroHTTPDSupport.v001000)
 {
     /**
      * Obtain timeout value for external polling function for this daemon.
@@ -2121,4 +2121,30 @@ static if (MHD_VERSION >= LibMicroHTTPDSupport.v001001)
      * Note: Available since `MHD_VERSION` 0x00097601
      */
     uint32_t MHD_get_version_bin();
+}
+
+static if (MHD_VERSION >= LibMicroHTTPDSupport.v001003)
+{
+    /**
+     * Get request URI path (the request target without query part).
+     *
+     * Same value as `url` given to `MHD_AccessHandlerCallback`, plus its size.
+     * Only way to get the full path when binary zero is allowed by
+     * `MHD_OPTION_ALLOW_BIN_ZERO_IN_URI_PATH`.
+     * The `uri` pointer is valid until the response is started or the
+     * connection is terminated.
+     *
+     * Params:
+     *  connection = the connection to get the URI from
+     *  uri = set to the URI path, may contain binary zeros, can be null
+     *  uri_size = set to the size of `uri` in bytes, without the final
+     *             zero-termination, can be null
+     * Returns: `MHD_NO` if the request is not processed yet or a response is
+     *          already queued, `MHD_YES` on success
+     * Note: Available since `MHD_VERSION` 0x01000201
+     * Ingroup: request
+     */
+    MHD_Result MHD_get_connection_URI_path_n(MHD_Connection *connection,
+        const(char) **uri,
+        size_t *uri_size);
 }

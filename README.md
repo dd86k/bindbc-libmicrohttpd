@@ -35,12 +35,19 @@ Currently, the supported versions are listed below.
 |---|---|---|
 | 0.9.59 | Ubuntu 18.04 | Baseline, no versions defined |
 | 0.9.66 | Ubuntu 20.04 | `LibMicroHTTPD_v000966` |
-| 0.9.75 | Ubuntu 22.04 | `LibMicroHTTPD_v000975` |
+| 0.9.75 | Ubuntu 22.04, Debian 12 | `LibMicroHTTPD_v000975` |
+| 1.0.0 | Ubuntu 24.04 | `LibMicroHTTPD_v001000` |
+| 1.0.1 | Debian 13 | `LibMicroHTTPD_v001001` (same API as 1.0.0) |
+| 1.0.3 to 1.0.11 | Alpine 3.24, Arch, FreeBSD, Homebrew | `LibMicroHTTPD_v001003` |
 
 Defined versions also effect static configurations.
 
-I currently don't have a list of functions with their corresponding versions
-so the versions are rough, but I don't think I'd mind supporting more versions.
+Each version picks up the functions added since the previous one in the table,
+so 0.9.72 additions come with 0.9.75 and 0.9.77 additions come with 1.0.0.
+Constants are not gated.
+
+With the dynamic configuration, loading a library older than the configured
+version returns `LibMicroHTTPDSupport.badLibrary`.
 
 The `MHD_VERSION` constant is defined depending on the version configured.
 

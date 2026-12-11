@@ -305,6 +305,10 @@ extern (C) @nogc nothrow
         ...);
     alias pMHD_get_version = const(char)* function();
     alias pMHD_get_version_bin = uint32_t function();
+    alias pMHD_get_connection_URI_path_n = MHD_Result function(
+        MHD_Connection *connection,
+        const(char) **uri,
+        size_t *uri_size);
     alias pMHD_is_feature_supported = MHD_Result function(MHD_FEATURE feature);
 
     version (LibMicroHTTPD_AllowDeprecated)
@@ -382,7 +386,6 @@ public __gshared
         pMHD_create_response_from_data MHD_create_response_from_data;
     }
     
-    // roughly
     static if (MHD_VERSION >= LibMicroHTTPDSupport.v000966)
     {
         pMHD_get_connection_values_n    MHD_get_connection_values_n;
@@ -394,7 +397,6 @@ public __gshared
         pMHD_digest_auth_check_digest MHD_digest_auth_check_digest;
     }
     
-    // roughly
     static if (MHD_VERSION >= LibMicroHTTPDSupport.v000975)
     {
         pMHD_run_wait   MHD_run_wait;
@@ -405,7 +407,7 @@ public __gshared
         pMHD_get_reason_phrase_len_for MHD_get_reason_phrase_len_for;
     }
     
-    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001001)
+    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001000)
     {
         pMHD_get_timeout64 MHD_get_timeout64;
         pMHD_get_timeout64s MHD_get_timeout64s;
@@ -426,6 +428,11 @@ public __gshared
         pMHD_basic_auth_get_username_password3 MHD_basic_auth_get_username_password3;
         pMHD_queue_basic_auth_required_response3 MHD_queue_basic_auth_required_response3;
         pMHD_get_version_bin MHD_get_version_bin;
+    }
+
+    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001003)
+    {
+        pMHD_get_connection_URI_path_n MHD_get_connection_URI_path_n;
     }
 }
 
@@ -477,7 +484,6 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
     
     bindSymbol(lib, cast(void**)&MHD_get_reason_phrase_for, "MHD_get_reason_phrase_for");
     
-    // NOTE: Commented is stuff found in master branch
     bindSymbol(lib, cast(void**)&MHD_start_daemon_va,   "MHD_start_daemon_va");
     bindSymbol(lib, cast(void**)&MHD_start_daemon,  "MHD_start_daemon");
     bindSymbol(lib, cast(void**)&MHD_quiesce_daemon,    "MHD_quiesce_daemon");
@@ -532,7 +538,6 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
         bindSymbol(lib, cast(void**)&MHD_create_response_from_data, "MHD_create_response_from_data");
     }
     
-    // roughly
     static if (MHD_VERSION >= LibMicroHTTPDSupport.v000966)
     {
         bindSymbol(lib, cast(void**)&MHD_get_connection_values_n,   "MHD_get_connection_values_n");
@@ -545,7 +550,6 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
         bindSymbol(lib, cast(void**)&MHD_digest_auth_check_digest, "MHD_digest_auth_check_digest");
     }
     
-    // roughly
     static if (MHD_VERSION >= LibMicroHTTPDSupport.v000975)
     {
         bindSymbol(lib, cast(void**)&MHD_run_wait,  "MHD_run_wait");
@@ -557,7 +561,7 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
         bindSymbol(lib, cast(void**)&MHD_get_reason_phrase_len_for, "MHD_get_reason_phrase_len_for");
     }
     
-    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001001)
+    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001000)
     {
         bindSymbol(lib, cast(void**)&MHD_get_timeout64, "MHD_get_timeout64");
         bindSymbol(lib, cast(void**)&MHD_get_timeout64s, "MHD_get_timeout64s");
@@ -578,6 +582,11 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
         bindSymbol(lib, cast(void**)&MHD_basic_auth_get_username_password3, "MHD_basic_auth_get_username_password3");
         bindSymbol(lib, cast(void**)&MHD_queue_basic_auth_required_response3, "MHD_queue_basic_auth_required_response3");
         bindSymbol(lib, cast(void**)&MHD_get_version_bin, "MHD_get_version_bin");
+    }
+
+    static if (MHD_VERSION >= LibMicroHTTPDSupport.v001003)
+    {
+        bindSymbol(lib, cast(void**)&MHD_get_connection_URI_path_n, "MHD_get_connection_URI_path_n");
     }
     
     //TODO: Check version

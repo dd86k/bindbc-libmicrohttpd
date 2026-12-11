@@ -491,6 +491,7 @@ public LibMicroHTTPDSupport loadLibMicroHTTPD()
 
 public LibMicroHTTPDSupport loadLibMicroHTTPD(const(char)* libname)
 {
+    loadedVersion = 0;
     SharedLib lib = load(libname);
     if (lib == invalidHandle)
         return LibMicroHTTPDSupport.noLibrary;
